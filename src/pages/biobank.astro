@@ -2,135 +2,747 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 
-// Stylized tissue microarray: 8 × 6 cores. A stand-in until real TMA imagery is swapped in.
-const fills = ['#CBD5E1', '#94A3B8', '#64748B', '#334155', '#F59065', '#C2410C'];
-const weights = [4, 4, 3, 1, 1.4, 1];
-const total = weights.reduce((a, b) => a + b, 0);
-let s = 77;
-const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-const pick = () => {
-  let x = r() * total;
-  for (let i = 0; i < fills.length; i++) if ((x -= weights[i]) < 0) return fills[i];
-  return fills[0];
-};
-const tmaCols = 8;
-const tmaRows = 6;
-const cores = Array.from({ length: tmaCols * tmaRows }, () => {
-  const empty = r() < 0.06;
-  return { fill: empty ? 'none' : pick(), opacity: 0.7 + r() * 0.3, empty };
-});
-
-const stats = [
-  { k: '840+', v: 'patient cases enrolled', d: '+40 Q1 2026' },
-  { k: '3,200', v: 'tissue, blood, urine samples', d: 'paired clinical data' },
-  { k: '48', v: 'organoid lines derived', d: 'viable + characterized' },
-  { k: '142', v: 'scRNA-seq datasets', d: '~10K cells / sample' },
-  { k: '50', v: 'Visium + Xenium sections', d: 'spatial transcriptomics' },
+// Verified snapshot from OGPB_CookLab_Internal_Registry (February to November 2026).
+// 29 codes issued, 1 withdrawn -> 28 active participants.
+const kpis = [
+  { value: '28', label: 'Active participants', detail: 'Enrolled since February 2026' },
+  { value: '70', label: 'Tissue specimens', detail: 'Across 8 anatomic sites' },
+  { value: '27', label: 'Paired blood collections', detail: 'Plasma + cryopreserved PBMCs' },
+  { value: '12', label: 'Organoid lines banked', detail: 'From 47 primary cultures initiated' },
 ];
 
-const fuelRows = [
-  { t: 'Mapping cell-state plasticity across 142 patients.', link: 'Treatment resistance', href: '/research/ovarian-cancer' },
-  { t: 'Identifying protein biomarkers for early endometriosis detection.', link: 'Early detection', href: '/research/endometriosis' },
-  { t: 'Tracing the transition from endometriosis to ovarian cancer.', link: 'Progression', href: '/research/endometriosis' },
+type DotState = 'yes' | 'no' | 'unknown';
+
+const strips: Record<string, DotState[]> = {
+  plasma: [
+    'yes','yes','yes','yes','yes','yes','yes','yes','no','yes','yes','yes','yes','yes',
+    'yes','yes','yes','yes','yes','yes','yes','yes','yes','yes','yes','yes','yes','yes',
+  ],
+  pbmc: [
+    'yes','yes','yes','yes','yes','yes','yes','yes','no','yes','yes','yes','yes','yes',
+    'yes','yes','yes','yes','yes','yes','yes','yes','yes','yes','yes','yes','yes','yes',
+  ],
+  ffpe: [
+    'yes','yes','yes','yes','yes','yes','no','yes','yes','yes','yes','yes','yes','yes',
+    'yes','yes','yes','no','yes','yes','unknown','yes','yes','unknown','unknown','unknown','unknown','unknown',
+  ],
+  culture: [
+    'yes','yes','yes','yes','yes','yes','no','yes','yes','yes','yes','yes','yes','no',
+    'yes','yes','yes','yes','yes','no','unknown','yes','yes','unknown','unknown','unknown','unknown','unknown',
+  ],
+  organoid: [
+    'yes','yes','yes','no','yes','yes','no','yes','yes','yes','no','yes','yes','no',
+    'yes','no','no','no','yes','no','unknown','no','unknown','unknown','unknown','unknown','unknown','unknown',
+  ],
+  cryo: [
+    'no','no','yes','no','yes','no','no','yes','no','no','no','yes','yes','no',
+    'no','yes','no','no','no','yes','unknown','no','no','yes','unknown','unknown','unknown','unknown',
+  ],
+};
+
+const workflowStreams = [
+  {
+    name: 'Blood',
+    figure: '/biobank/figure-blood-paper.svg',
+    collected: 'Up to 40 mL drawn on the day of surgery alongside routine clinical bloodwork.',
+    products: [
+      {
+        title: 'Plasma',
+        process: 'Separated the same day into 0.5 to 1 mL aliquots.',
+        storage: '−80 °C freezer',
+        strip: strips.plasma,
+        summary: '27 of 28 participants (median 15 aliquots each)',
+      },
+      {
+        title: 'Immune cells (PBMCs)',
+        process: 'Isolated by Ficoll gradient and frozen at roughly 5 million cells per vial.',
+        storage: 'Liquid nitrogen',
+        strip: strips.pbmc,
+        summary: '27 of 28 participants (median 6 vials each)',
+      },
+    ],
+  },
+  {
+    name: 'Tissue',
+    figure: '/biobank/figure-pathology-paper.svg',
+    collected: 'An endometrial biopsy and each lesion removed during planned surgery, labelled by site and time. Larger specimens are divided three ways.',
+    products: [
+      {
+        title: 'Fixed tissue (FFPE)',
+        process: 'Fixed in formalin for 24 to 48 hours, then embedded in paraffin.',
+        storage: 'Paraffin blocks',
+        strip: strips.ffpe,
+        summary: '43 specimens from 20 participants',
+      },
+      {
+        title: 'Living cultures & organoids',
+        process: 'Digested with collagenase IV to grow epithelial organoids in Matrigel alongside matched stromal cells.',
+        storage: 'Expanded & cryopreserved',
+        strip: strips.culture,
+        stripSecondary: strips.organoid,
+        summary: '47 cultures initiated (19 participants); 12 organoid lines banked',
+      },
+      {
+        title: 'Frozen whole tissue',
+        process: 'Small fragments cryopreserved intact to recover organoids or immune cells later.',
+        storage: 'Cryopreserved vials',
+        strip: strips.cryo,
+        summary: '30 vials across 15 specimens (8 participants)',
+      },
+    ],
+  },
+  {
+    name: 'Clinical & patient data',
+    figure: '/biobank/figure-experience-paper.svg',
+    collected: 'Each participant’s own symptom record paired with surgical, pathology, and imaging findings.',
+    products: [
+      {
+        title: 'Questionnaires & health record',
+        process: 'Symptoms, history, quality of life, and demographics collected before or within 3 months of surgery, paired with operative and pathology reports.',
+        storage: 'OHRI REDCap (coded ID)',
+        summary: 'Linked strictly by coded identifier; banked samples carry no identifying information.',
+      },
+    ],
+  },
+];
+
+const byMonth = [
+  { label: 'Feb', count: 3 },
+  { label: 'Mar', count: 1 },
+  { label: 'Apr', count: 1 },
+  { label: 'May', count: 4 },
+  { label: 'Jun', count: 4 },
+  { label: 'Jul', count: 3 },
+  { label: 'Aug', count: 1 },
+  { label: 'Sep', count: 5 },
+  { label: 'Oct', count: 5 },
+  { label: 'Nov', count: 1 },
+];
+
+const bySite = [
+  { name: 'Endometrium (biopsy)', count: 23, eutopic: true },
+  { name: 'Pelvic peritoneum', count: 13 },
+  { name: 'Ovary', count: 11 },
+  { name: 'Uterosacral ligament & parametrium', count: 8 },
+  { name: 'Bowel & rectovaginal', count: 8 },
+  { name: 'Bladder & ureter', count: 3 },
+  { name: 'Uterus', count: 2 },
+  { name: 'Abdomen outside pelvis', count: 2 },
+];
+
+// Real plasma proteomics pilot (Olink Reveal, 1,034 proteins in 70 endometriosis samples;
+// n = 51 linked patients, ITGB6 vs BMI, Pearson r = -0.65, FDR = 0.0022).
+const pilotBmi = [
+  20.4,35.0,31.9,28.8,22.3,22.8,17.0,21.0,22.8,24.6,30.4,23.3,12.3,21.9,26.8,31.9,27.2,
+  32.5,24.2,21.0,37.3,22.1,24.1,28.7,21.1,20.1,25.8,39.8,22.2,23.7,29.5,34.2,26.0,28.9,
+  27.2,38.5,21.3,21.4,26.5,37.3,23.7,19.8,24.2,26.2,29.4,30.8,36.4,26.8,20.2,18.3,29.3,
+];
+const pilotNpx = [
+  0.449,-0.205,0.198,-0.154,0.2,0.025,1.039,0.639,-0.177,0.363,0.086,0.529,0.363,-0.292,
+  0.514,-0.01,0.505,0.203,0.147,0.268,-0.208,-0.157,0.0,-0.058,0.23,0.334,0.056,-0.789,
+  0.603,0.486,-0.043,-0.06,0.548,-0.49,0.247,-0.82,0.123,0.07,-0.157,-0.469,0.166,0.086,
+  -0.063,-0.478,-0.059,-0.443,-0.271,0.034,0.646,0.336,-0.621,
+];
+const pilotPoints = pilotBmi.map((bmi, i) => {
+  // x domain: 10..42 -> 54..382 ; y domain: -1.0..1.2 -> 196..24
+  const x = 54 + ((bmi - 10) / 32) * 328;
+  const y = 196 - ((pilotNpx[i] - -1.0) / 2.2) * 172;
+  return { x: +x.toFixed(1), y: +y.toFixed(1) };
+});
+// Regression line y = -0.04187 * bmi + 1.16724 evaluated from bmi=12.3 to 39.8
+const fitX1 = +(54 + ((12.3 - 10) / 32) * 328).toFixed(1);
+const fitY1 = +(196 - ((-0.04187 * 12.3 + 1.16724 - -1.0) / 2.2) * 172).toFixed(1);
+const fitX2 = +(54 + ((39.8 - 10) / 32) * 328).toFixed(1);
+const fitY2 = +(196 - ((-0.04187 * 39.8 + 1.16724 - -1.0) / 2.2) * 172).toFixed(1);
+
+const constellationLayers = [
+  {
+    name: 'Experience & clinical record',
+    figure: '/biobank/figure-experience-night.svg',
+    desc: 'Patient-reported symptoms, daily-life impact, and demographics linked to surgical and clinical history.',
+  },
+  {
+    name: 'Medical imaging',
+    figure: '/biobank/figure-imaging-night.svg',
+    desc: 'Preoperative pelvic imaging mapping lesion location, anatomical extent, and structural features.',
+  },
+  {
+    name: 'Circulating blood',
+    figure: '/biobank/figure-blood-night.svg',
+    desc: 'Plasma proteomics and banked immune cells to discover non-invasive diagnostic and prognostic markers.',
+  },
+  {
+    name: 'Digital pathology',
+    figure: '/biobank/figure-pathology-night.svg',
+    desc: 'High-resolution histology across matched lesions and eutopic tissue for morphologic and AI analysis.',
+  },
+  {
+    name: 'Single-cell & spatial biology',
+    figure: '/biobank/figure-spatial-night.svg',
+    desc: 'Gene expression and cell-neighbourhood maps revealing what every cell is doing and where it sits.',
+  },
+  {
+    name: 'Whole-genome sequencing',
+    figure: '/biobank/figure-genome-night.svg',
+    desc: 'Germline and somatic sequencing to capture inherited risk and tissue-specific mutations.',
+  },
+  {
+    name: 'Living cell models',
+    figure: '/biobank/figure-models-night.svg',
+    desc: 'Patient-derived organoids and stromal co-cultures for mechanistic testing and therapeutic screening.',
+  },
+];
+
+const sixConditions = [
+  'Endometriosis',
+  'Adenomyosis',
+  'Uterine fibroids',
+  'Ovarian cancer',
+  'Uterine cancer',
+  'Cervical cancer',
 ];
 
 const paths = [
   {
     h: 'Interested in collaborating?',
-    b: 'We actively collaborate with researchers who need high-quality patient samples and paired clinical data. We prioritize projects that complement our own and return insight to the broader research community.',
+    b: 'We partner with academic and clinical researchers who need well-annotated human specimens, spatial datasets, or patient-derived organoid models. We prioritize collaborative projects that return derived insights to the broader research community.',
     cta: 'Email David',
     href: 'mailto:dacook@ohri.ca',
   },
   {
-    h: 'Interested in contributing?',
-    b: "Enrollment is coordinated through The Ottawa Hospital's consent and tissue program. Learn more about how the hospital collects and manages biobank samples.",
+    h: 'For patients & participants',
+    b: 'Enrolment is coordinated through The Ottawa Hospital’s surgical care and consent program alongside Dr. Sony Singh’s clinical team. Samples are processed and stored under coded identifiers in accordance with OHRI ethics and Canadian Tissue Repository Network (CTRNet) standards.',
     cta: 'Learn more at OHRI',
     href: 'https://www.ohri.ca/',
   },
 ];
 ---
 
-<BaseLayout title="Biobank — Cook Lab">
-  <PageHeader title="Ottawa GynePath Biobank" cloud="/mosaic/header-biobank">
-    The engine of our research — powered by patient partnership.
+<BaseLayout
+  title="Biobank & The Constellation Project — Cook Lab"
+  description="The Ottawa GynePath Biobank and The Constellation Project: patient-contributed tissue, blood, living organoids, and connected multi-scale profiling across gynecologic disease."
+  darkHeader
+  overlayHeader
+>
+  <PageHeader
+    title="Ottawa GynePath Biobank"
+    image="/mosaic/header-dark-biobank.jpg"
+    position="right center"
+  >
+    Patient-contributed tissue, blood, living models, and clinical context grounding our work in
+    <em>human biology</em> from the start.
+    <Fragment slot="sub">
+      Co-led by Dr. David Cook (OHRI) and Dr. Sony Singh (The Ottawa Hospital). Foundation of
+      <a href="#constellation">The Constellation Project</a>.
+    </Fragment>
   </PageHeader>
 
-  <!-- About -->
-  <section>
-    <div class="wrap pb-16 md:pb-20 grid gap-10 md:gap-16 items-center grid-cols-1 md:grid-cols-[1.2fr_1fr]">
-      <div class="max-w-xl text-[16px] leading-[1.7]">
-        <p class="m-0">
-          The Ottawa GynePath Biobank is a growing repository of tissue, blood, organoids, and clinical data
-          contributed by patients across The Ottawa Hospital. It is the foundation every project in our lab is
-          built on.
+  <!-- Overview + real registry snapshot -->
+  <section class="border-t border-surface-400">
+    <div class="wrap py-10 md:py-12 grid gap-8 md:gap-14 items-start grid-cols-1 md:grid-cols-[1.15fr_1fr]">
+      <div>
+        <h2 class="section-title m-0">Built for depth from day one</h2>
+        <p class="body-copy mt-4 mb-0">
+          Launched in February 2026 at The Ottawa Hospital, the Ottawa GynePath Biobank pairs
+          surgical tissue and preoperative blood with each participant’s clinical record and
+          patient-reported symptom questionnaires. Every sample reaches the laboratory the same day
+          and is processed under standard operating procedures aligned with WERF EPHect
+          recommendations.
         </p>
-        <p class="mt-4 mb-0 text-navy-700/70">
-          Rather than a standalone initiative, the biobank is woven into everything we do: it grounds every
-          hypothesis in human biology from the start, and it supports collaborators across Canada and
-          internationally working on the same questions.
+        <p class="body-copy mt-4 mb-0">
+          Endometriosis is our first collection priority, with planned expansion across ovarian,
+          uterine, and cervical cancers, adenomyosis, and fibroids. Rather than acting as a passive
+          archive, the biobank produces fixed tissue, cryopreserved fragments, banked immune cells,
+          and living patient-derived organoids from the same individuals.
         </p>
       </div>
 
-      <svg viewBox={`0 0 ${tmaCols * 10} ${tmaRows * 10}`} class="w-full h-auto" role="img" aria-label="Stylized tissue microarray">
-        {cores.map((c, i) => {
-          const cx = (i % tmaCols) * 10 + 5;
-          const cy = Math.floor(i / tmaCols) * 10 + 5;
-          return c.empty ? (
-            <circle cx={cx} cy={cy} r="4" fill="none" stroke="#CBD5E1" stroke-width="0.3" stroke-dasharray="0.8 0.8" />
-          ) : (
-            <circle cx={cx} cy={cy} r="4" fill={c.fill} opacity={c.opacity.toFixed(2)} />
-          );
-        })}
-      </svg>
-    </div>
-  </section>
-
-  <!-- What's in it -->
-  <section class="bg-surface-200 border-y border-navy-700/10">
-    <div class="wrap py-16 md:py-20">
-      <h2 class="section-title">What's in it</h2>
-      <dl class="mt-10 m-0 grid gap-x-8 gap-y-10 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-        {stats.map((stat) => (
+      <dl class="m-0 grid grid-cols-2 gap-x-8 gap-y-6 bg-surface-200 border border-surface-400 rounded-xl p-6 md:p-7">
+        {kpis.map((k) => (
           <div>
-            <dt class="font-display text-navy-700" style="font-weight: 300; font-size: clamp(40px, 5vw, 54px); letter-spacing: -0.04em; line-height: 1;">
-              {stat.k}
-            </dt>
-            <dd class="m-0 mt-3 text-[15px] text-navy-700">{stat.v}</dd>
-            <dd class="m-0 mt-1 meta">{stat.d}</dd>
+            <dt class="stat" style="font-size: clamp(34px, 4vw, 46px);">{k.value}</dt>
+            <dd class="m-0 mt-1.5 item-title">{k.label}</dd>
+            <dd class="m-0 mt-0.5 meta">{k.detail}</dd>
           </div>
         ))}
+        <p class="col-span-2 m-0 pt-3.5 border-t border-surface-400 meta">
+          Active endometriosis cohort snapshot (February–November 2026; 28 active participants, 1 withdrawn). Counts reflect ongoing enrolment and registry entry.
+        </p>
       </dl>
-      <p class="meta mt-10 mb-0">Placeholder values; final numbers to come.</p>
     </div>
   </section>
 
-  <!-- How the biobank fuels our research -->
-  <section>
-    <div class="wrap py-16 md:py-24">
-      <h2 class="section-title">How the biobank fuels our research</h2>
-      <ul class="mt-10 m-0 p-0 list-none">
-        {fuelRows.map((row) => (
-          <li class="border-t border-navy-700/10 last:border-b">
-            <a href={row.href} class="group grid gap-2 md:gap-8 py-6 items-baseline grid-cols-1 md:grid-cols-[1fr_auto] text-navy-700 hover:text-navy-700">
-              <span class="item-title group-hover:text-rust-600 transition-colors">{row.t}</span>
-              <span class="arrow-link">{row.link} <span aria-hidden="true">→</span></span>
-            </a>
-          </li>
+  <!-- From the operating room to storage (workflow + real participant dot strips) -->
+  <section class="bg-surface-200 border-t border-surface-400">
+    <div class="wrap py-10 md:py-12">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 class="section-title">From the operating room to storage</h2>
+        <p class="meta m-0">One dot per participant in order of enrolment (n = 28)</p>
+      </div>
+
+      <div class="mt-8 bg-white border border-surface-400 rounded-xl divide-y divide-surface-400">
+        {workflowStreams.map((stream) => (
+          <div class="p-6 md:p-8 grid gap-6 md:gap-10 grid-cols-1 lg:grid-cols-[240px_1fr]">
+            <div class="flex items-start gap-4 lg:flex-col lg:gap-3">
+              <img
+                src={stream.figure}
+                alt=""
+                aria-hidden="true"
+                width="400"
+                height="320"
+                class="w-20 lg:w-28 h-auto shrink-0"
+                decoding="async"
+              />
+              <div>
+                <h3 class="item-title m-0">{stream.name}</h3>
+                <p class="meta m-0 mt-1.5">{stream.collected}</p>
+              </div>
+            </div>
+
+            <div class="divide-y divide-surface-400">
+              {stream.products.map((prod, idx) => (
+                <div class:list={['grid gap-4 md:gap-6 grid-cols-1 md:grid-cols-[1.1fr_1fr]', idx === 0 ? 'pb-5 md:pb-6' : 'py-5 md:py-6', 'last:pb-0']}>
+                  <div>
+                    <p class="item-title m-0">{prod.title}</p>
+                    <p class="mt-1.5 mb-0 text-[16px] leading-[1.55] text-navy-600">{prod.process}</p>
+                    <p class="meta mt-1.5 mb-0 font-medium text-navy-700">{prod.storage}</p>
+                  </div>
+
+                  <div class="flex flex-col justify-center">
+                    {prod.strip && (
+                      <div class="flex flex-col gap-2">
+                        <svg
+                          viewBox="0 0 280 12"
+                          class="w-full max-w-[280px] h-3 overflow-visible"
+                          role="img"
+                          aria-label={`${prod.title}: ${prod.summary}`}
+                        >
+                          {prod.strip.map((st, i) => {
+                            const cx = 5 + i * 10;
+                            if (st === 'yes') return <circle cx={cx} cy="6" r="3.6" fill="#C2410C" />;
+                            if (st === 'no') return <circle cx={cx} cy="6" r="3" fill="none" stroke="#94A3B8" stroke-width="1.2" />;
+                            return <circle cx={cx} cy="6" r="1.6" fill="#94A3B8" />;
+                          })}
+                        </svg>
+                        {prod.stripSecondary && (
+                          <svg
+                            viewBox="0 0 280 12"
+                            class="w-full max-w-[280px] h-3 overflow-visible"
+                            role="img"
+                            aria-label="Banked organoid lines per participant"
+                          >
+                            {prod.stripSecondary.map((st, i) => {
+                              const cx = 5 + i * 10;
+                              if (st === 'yes') return <circle cx={cx} cy="6" r="3.6" fill="#0F172A" />;
+                              if (st === 'no') return <circle cx={cx} cy="6" r="3" fill="none" stroke="#94A3B8" stroke-width="1.2" />;
+                              return <circle cx={cx} cy="6" r="1.6" fill="#94A3B8" />;
+                            })}
+                          </svg>
+                        )}
+                      </div>
+                    )}
+                    <p class="meta m-0 mt-2 tnum">{prod.summary}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         ))}
-      </ul>
+      </div>
+
+      <!-- Strip legend -->
+      <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 meta">
+        <span class="inline-flex items-center gap-2">
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.8" fill="#C2410C" /></svg>
+          Banked / initiated
+        </span>
+        <span class="inline-flex items-center gap-2">
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.8" fill="#0F172A" /></svg>
+          Organoid line banked
+        </span>
+        <span class="inline-flex items-center gap-2">
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.2" fill="none" stroke="#94A3B8" stroke-width="1.3" /></svg>
+          Not collected
+        </span>
+        <span class="inline-flex items-center gap-2">
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="1.8" fill="#94A3B8" /></svg>
+          Pending registry entry
+        </span>
+      </div>
+
+      <!-- Real registry charts: enrolment by month + tissue specimens by anatomic site -->
+      <div class="mt-8 grid gap-6 grid-cols-1 lg:grid-cols-[1fr_1.5fr]">
+        <div class="bg-white border border-surface-400 rounded-xl p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="item-title m-0">Participants by month of surgery</h3>
+            <p class="meta mt-1 mb-4">28 active participants across 10 months (2026)</p>
+            <svg viewBox="0 0 320 132" class="w-full h-auto" role="img" aria-label="Monthly enrolment dot plot from February to November 2026, totalling 28 participants">
+              <line x1="8" y1="106" x2="312" y2="106" stroke="#CBD5E1" stroke-width="1" />
+              {byMonth.map((m, idx) => {
+                const cx = 22 + idx * 30.5;
+                const topDotY = 93 - (m.count - 1) * 16;
+                return (
+                  <g>
+                    {Array.from({ length: m.count }).map((_, k) => (
+                      <circle cx={cx} cy={93 - k * 16} r="5.5" fill="#C2410C" />
+                    ))}
+                    <text x={cx} y={topDotY - 11} text-anchor="middle" font-size="11" font-weight="600" fill="#334155" font-family="Instrument Sans, sans-serif">
+                      {m.count}
+                    </text>
+                    <text x={cx} y="124" text-anchor="middle" font-size="11" fill="#334155" font-family="IBM Plex Sans, sans-serif">
+                      {m.label}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+
+          <ul class="mt-5 pt-4 border-t border-surface-400 m-0 p-0 list-none space-y-2">
+            <li class="cohort-bullet meta text-navy-600"><strong class="font-semibold text-navy-700 tnum">17 participants</strong> have paired endometrial biopsy and surgical lesion specimens</li>
+            <li class="cohort-bullet meta text-navy-600"><strong class="font-semibold text-navy-700 tnum">Up to 6 specimens</strong> collected per surgery, each kept separate by site</li>
+            <li class="cohort-bullet meta text-navy-600"><strong class="font-semibold text-navy-700 tnum">Median 15 plasma aliquots</strong> and <strong class="font-semibold text-navy-700 tnum">6 PBMC vials</strong> banked per participant</li>
+          </ul>
+        </div>
+
+        <div class="bg-white border border-surface-400 rounded-xl p-6">
+          <h3 class="item-title m-0">Tissue specimens by anatomic site</h3>
+          <p class="meta mt-1 mb-5">
+            23 eutopic endometrial biopsies (navy) and 47 surgical specimens across 7 pelvic and abdominal sites (rust).
+          </p>
+          <div class="space-y-3.5">
+            {bySite.map((site) => {
+              const pct = Math.round((site.count / 23) * 100);
+              return (
+                <div class="grid grid-cols-[minmax(130px,240px)_1fr_28px] items-center gap-3">
+                  <span class="meta text-navy-700 leading-snug">{site.name}</span>
+                  <div class="h-2.5 bg-surface-300 rounded-full overflow-hidden">
+                    <div
+                      class:list={['h-full rounded-full', site.eutopic ? 'bg-navy-700' : 'bg-rust-500']}
+                      style={`width: ${pct}%;`}
+                    />
+                  </div>
+                  <span class="meta tnum font-semibold text-navy-700 text-right">{site.count}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How the samples are used (real microscopy + spatial proteomics + Olink plasma pilot) -->
+  <section class="border-t border-surface-400">
+    <div class="wrap py-10 md:py-12">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 class="section-title">How the samples are used</h2>
+        <p class="meta m-0 max-w-md">
+          Living models, spatial tissue profiling, and circulating proteomics grounded in patient specimens.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-8 grid-cols-1 md:grid-cols-2">
+        <figure class="m-0 flex flex-col">
+          <div class="relative aspect-[16/10] rounded-xl overflow-hidden bg-surface-200 border border-surface-400">
+            <img
+              src="/biobank/organoids_p2.jpg"
+              alt="Brightfield microscopy of second-passage patient-derived organoids from an ovarian endometrioma"
+              loading="lazy"
+              decoding="async"
+              class="w-full h-full object-cover"
+            />
+            <span class="scale-bar scale-bar-dark">1 mm<span class="scale-rule" style="width: 56px;"></span></span>
+          </div>
+          <figcaption class="mt-4">
+            <h3 class="item-title m-0">Living organoid models</h3>
+            <p class="mt-1.5 mb-0 text-[16px] leading-[1.58] text-navy-600">
+              Second-passage organoids grown from cryopreserved, thawed tissue of an ovarian
+              endometrioma, used to test how lesion cells respond to candidate therapeutics and
+              immune cells.
+            </p>
+          </figcaption>
+        </figure>
+
+        <figure class="m-0 flex flex-col">
+          <div class="relative aspect-[16/10] rounded-xl overflow-hidden bg-navy-900 border border-surface-400">
+            <img
+              src="/biobank/organoid_if.jpg"
+              alt="Immunofluorescence of an organoid section showing keratin in red, nuclei in blue, and acetylated tubulin cilia in cyan"
+              loading="lazy"
+              decoding="async"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <figcaption class="mt-4">
+            <h3 class="item-title m-0">Organoid architecture</h3>
+            <p class="mt-1.5 mb-0 text-[16px] leading-[1.58] text-navy-600">
+              Organoid section stained for keratin (red), nuclei (blue), and acetylated tubulin
+              cilia (cyan). Models preserve polarized epithelium and ciliated cells observed in
+              patient lesions.
+            </p>
+          </figcaption>
+        </figure>
+
+        <figure class="m-0 flex flex-col">
+          <div class="relative aspect-[16/10] rounded-xl overflow-hidden bg-navy-900 border border-surface-400">
+            <img
+              src="/biobank/lesion_spatial.jpg"
+              alt="High-plex spatial proteomics of a deep endometriosis lesion showing pan-cytokeratin glands in yellow, CD4 T cells in orange, and CD8 T cells in violet"
+              loading="lazy"
+              decoding="async"
+              class="w-full h-full object-cover"
+            />
+            <span class="scale-bar scale-bar-light">100 µm<span class="scale-rule" style="width: 44px;"></span></span>
+          </div>
+          <figcaption class="mt-4">
+            <h3 class="item-title m-0">Spatial tissue profiling</h3>
+            <p class="mt-1.5 mb-0 text-[16px] leading-[1.58] text-navy-600">
+              High-plex spatial proteomics of a deep endometriotic lesion. Epithelial glands are
+              stained in yellow (pan-cytokeratin), CD4 T cells in orange, and CD8 T cells in violet.
+            </p>
+          </figcaption>
+        </figure>
+
+        <figure class="m-0 flex flex-col">
+          <div class="aspect-[16/10] rounded-xl overflow-hidden bg-white border border-surface-400 p-4 flex items-center justify-center">
+            <svg viewBox="0 0 400 240" class="w-full h-full" role="img" aria-label="Scatter plot of plasma ITGB6 protein abundance against BMI in 51 endometriosis patients, r = -0.65">
+              <!-- Horizontal gridlines -->
+              <line x1="54" y1="196" x2="384" y2="196" stroke="#334155" stroke-width="1" />
+              <line x1="54" y1="157" x2="384" y2="157" stroke="#E2E8F0" stroke-width="1" />
+              <line x1="54" y1="118" x2="384" y2="118" stroke="#E2E8F0" stroke-width="1" />
+              <line x1="54" y1="79" x2="384" y2="79" stroke="#E2E8F0" stroke-width="1" />
+              <line x1="54" y1="40" x2="384" y2="40" stroke="#E2E8F0" stroke-width="1" />
+              <!-- Y axis spine -->
+              <line x1="54" y1="24" x2="54" y2="196" stroke="#334155" stroke-width="1" />
+              <!-- Y ticks -->
+              <text x="46" y="200" text-anchor="end" font-size="11" fill="#334155" font-family="Instrument Sans, sans-serif">−1.0</text>
+              <text x="46" y="161" text-anchor="end" font-size="11" fill="#334155" font-family="Instrument Sans, sans-serif">−0.5</text>
+              <text x="46" y="122" text-anchor="end" font-size="11" fill="#334155" font-family="Instrument Sans, sans-serif">0.0</text>
+              <text x="46" y="83" text-anchor="end" font-size="11" fill="#334155" font-family="Instrument Sans, sans-serif">0.5</text>
+              <text x="46" y="44" text-anchor="end" font-size="11" fill="#334155" font-family="Instrument Sans, sans-serif">1.0</text>
+              <!-- X ticks (15, 20, 25, 30, 35, 40) -->
+              {[15, 20, 25, 30, 35, 40].map((v) => {
+                const tx = +(54 + ((v - 10) / 32) * 328).toFixed(1);
+                return (
+                  <g>
+                    <line x1={tx} y1="196" x2={tx} y2="201" stroke="#334155" stroke-width="1" />
+                    <text x={tx} y="214" text-anchor="middle" font-size="11" fill="#334155" font-family="Instrument Sans, sans-serif">{v}</text>
+                  </g>
+                );
+              })}
+              <!-- Linear trend -->
+              <line x1={fitX1} y1={fitY1} x2={fitX2} y2={fitY2} stroke="#0F172A" stroke-width="1.6" />
+              <!-- Data points -->
+              {pilotPoints.map((pt) => (
+                <circle cx={pt.x} cy={pt.y} r="3.8" fill="#C2410C" fill-opacity="0.82" />
+              ))}
+              <!-- Axis labels and r annotation -->
+              <text x="219" y="234" text-anchor="middle" font-size="12" font-weight="500" fill="#0F172A" font-family="IBM Plex Sans, sans-serif">BMI (kg/m²)</text>
+              <text transform="translate(15 110) rotate(-90)" text-anchor="middle" font-size="12" font-weight="500" fill="#0F172A" font-family="IBM Plex Sans, sans-serif">ITGB6 (NPX)</text>
+              <text x="380" y="34" text-anchor="end" font-size="12" font-weight="600" fill="#0F172A" font-family="Instrument Sans, sans-serif">r = −0.65 (n = 51)</text>
+            </svg>
+          </div>
+          <figcaption class="mt-4">
+            <h3 class="item-title m-0">Circulating plasma proteomics</h3>
+            <p class="mt-1.5 mb-0 text-[16px] leading-[1.58] text-navy-600">
+              A pilot profiled 1,034 plasma proteins (Olink Reveal) across 70 endometriosis samples,
+              identifying 40 proteins associated with BMI (FDR &lt; 0.10), led by ITGB6 across 51
+              clinically linked patients.
+            </p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- The Constellation Project: calm editorial night band (no scroll-jacking) -->
+  <section id="constellation" class="constellation-band relative overflow-hidden scroll-mt-16">
+    <!-- Hero panel with static Xenium deep-sky endometriosis tissue image -->
+    <div class="relative overflow-hidden border-b border-white/10">
+      <img
+        src="/biobank/constellation-endometriosis.jpg"
+        alt="Endometriosis tissue section rendered from 15,464 single cells measured by Xenium spatial transcriptomics"
+        loading="lazy"
+        decoding="async"
+        class="absolute inset-0 w-full h-full object-cover object-right"
+      />
+      <div class="constellation-scrim absolute inset-0" aria-hidden="true"></div>
+
+      <div class="wrap relative z-10 py-16 md:py-24">
+        <div class="max-w-2xl">
+          <div class="flex items-center gap-4">
+            <img
+              src="/biobank/constellation-mark-starlight.svg"
+              alt="The Constellation Project mark"
+              width="52"
+              height="52"
+              class="w-12 h-12 md:w-14 md:h-14 shrink-0"
+            />
+            <div>
+              <h2 class="text-white m-0 font-display font-bold" style="font-size: clamp(32px, 4.2vw, 48px); line-height: 1.06; letter-spacing: -0.03em;">
+                The Constellation Project
+              </h2>
+              <p class="mt-1.5 mb-0 font-display text-[16px] font-medium text-on-dark-muted">
+                A connected map of gynecologic disease
+              </p>
+            </div>
+          </div>
+
+          <p class="mt-7 mb-0 text-[16px] leading-[1.65] text-on-dark max-w-[62ch]">
+            Built on the Ottawa GynePath Biobank, The Constellation Project is our joint initiative
+            with Dr. Sony Singh to build the world’s most deeply characterized and connected
+            resource for gynecologic discovery. Our goal is to profile 1,000 patients across six
+            gynecologic conditions.
+          </p>
+          <p class="mt-4 mb-0 text-[16px] leading-[1.65] text-on-dark-muted max-w-[62ch]">
+            For each person who takes part, we connect diverse information at every scale, from
+            their own account of their symptoms and medical imaging to circulating blood markers,
+            spatial tissue architecture, whole-genome sequencing, and living cell models grown from
+            their tissue. Connecting these layers within the same patient uncovers links that no
+            single measurement can show alone.
+          </p>
+
+          <p class="mt-8 mb-0 text-[14px] text-on-dark-muted/90">
+            Background image: endometriosis tissue section (2.7 mm across), rendered from 15,464
+            single cells measured by Xenium spatial transcriptomics. Teal marks membrane stain,
+            gold marks stromal fibres, and dark red marks RNA signal.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Connected layers: static 4x2 grid of hairline drawings on seamless #03050e night ground -->
+    <div class="wrap py-12 md:py-16">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h3 class="section-title text-white m-0">Connected within every participant</h3>
+        <p class="text-[14px] text-on-dark-muted m-0">
+          Understanding gynecologic disease from single molecules, to cells, to the whole body.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        {constellationLayers.map((layer) => (
+          <div class="border border-white/12 rounded-xl p-5 flex flex-col">
+            <img
+              src={layer.figure}
+              alt=""
+              aria-hidden="true"
+              width="400"
+              height="320"
+              decoding="async"
+              class="w-full h-28 object-contain mb-4"
+            />
+            <h4 class="item-title text-white m-0">{layer.name}</h4>
+            <p class="mt-2 mb-0 text-[14px] leading-[1.55] text-on-dark-muted">{layer.desc}</p>
+          </div>
+        ))}
+
+        <!-- Eighth cell: Constellation 1: Cannon synthesis panel (same obsidian night ground) -->
+        <div class="rounded-xl p-5 border border-rust-400/50 flex flex-col justify-between">
+          <div>
+            <p class="font-display font-semibold text-rust-400 tnum m-0" style="font-size: clamp(32px, 3.6vw, 42px); line-height: 1; letter-spacing: -0.03em;">
+              1,000
+            </p>
+            <h4 class="item-title text-white mt-3 mb-0">Constellation 1: Cannon</h4>
+            <p class="mt-2 mb-0 text-[14px] leading-[1.55] text-on-dark-secondary">
+              Our founding phase aims to profile 1,000 patients across six gynecologic conditions,
+              named for astronomer Annie Jump Cannon (1863–1941), who classified roughly 350,000
+              stars with a system astronomers still use today.
+            </p>
+          </div>
+          <p class="mt-4 mb-0 pt-3 border-t border-white/12 text-[14px] text-on-dark-muted">
+            {sixConditions.join(' · ')}
+          </p>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- For collaborators / for patients -->
-  <section class="border-t border-navy-700/10">
-    <div class="wrap py-16 md:py-20 grid gap-12 md:gap-16 grid-cols-1 md:grid-cols-2">
+  <section class="border-t border-surface-400">
+    <div class="wrap py-12 md:py-16 grid gap-10 md:gap-16 grid-cols-1 md:grid-cols-2">
       {paths.map((c) => (
         <div>
-          <h2 class="item-title text-[26px]" style="font-weight: 300; letter-spacing: -0.03em;">{c.h}</h2>
-          <p class="mt-4 mb-0 text-[15px] text-navy-700/70">{c.b}</p>
-          <a href={c.href} class="arrow-link mt-5">{c.cta} <span aria-hidden="true">→</span></a>
+          <h2 class="section-title m-0">{c.h}</h2>
+          <p class="mt-4 mb-0 body-copy">{c.b}</p>
+          <a
+            href={c.href}
+            target={c.href.startsWith('http') ? '_blank' : undefined}
+            rel={c.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+            class="arrow-link mt-5"
+          >
+            {c.cta} <span aria-hidden="true">→</span>
+          </a>
         </div>
       ))}
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .constellation-band {
+    background-color: var(--color-ground);
+    color: var(--color-on-dark);
+  }
+  .cohort-bullet {
+    position: relative;
+    padding-left: 14px;
+  }
+  .cohort-bullet::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.56em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-rust-500);
+  }
+  .constellation-scrim {
+    background:
+      linear-gradient(90deg, rgba(3, 5, 14, 0.96) 0%, rgba(3, 5, 14, 0.88) 44%, rgba(3, 5, 14, 0.45) 70%, rgba(3, 5, 14, 0.12) 100%),
+      linear-gradient(180deg, rgba(3, 5, 14, 0.25) 0%, rgba(3, 5, 14, 0) 20%, rgba(3, 5, 14, 0.85) 100%);
+  }
+  @media (max-width: 767px) {
+    .constellation-scrim {
+      background: linear-gradient(180deg, rgba(3, 5, 14, 0.92) 0%, rgba(3, 5, 14, 0.86) 65%, rgba(3, 5, 14, 0.65) 100%);
+    }
+  }
+  .scale-bar {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .scale-rule {
+    display: block;
+    height: 2px;
+  }
+  .scale-bar-dark {
+    color: #0F172A;
+    background: rgba(255, 255, 255, 0.82);
+    padding: 4px 7px;
+    border-radius: 4px;
+  }
+  .scale-bar-dark .scale-rule {
+    background: #0F172A;
+  }
+  .scale-bar-light {
+    color: #F8FAFC;
+    background: rgba(3, 5, 14, 0.65);
+    padding: 4px 7px;
+    border-radius: 4px;
+  }
+  .scale-bar-light .scale-rule {
+    background: #F8FAFC;
+  }
+</style>

@@ -1,14 +1,14 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* Tokens mirror docs/colors_and_type.css (Cook Lab brand, September 2026 revision). */
+/* Tokens mirror Cook Lab Design System v2.0 (Instrument Sans + IBM Plex Sans). */
 @theme {
   /* ---- Rust (primary) ---- */
   --color-rust-50:  #FEF3EE;
   --color-rust-100: #FDE2D1;
   --color-rust-200: #FABEA0;
   --color-rust-300: #F59065;
-  --color-rust-400: #EB6235;
+  --color-rust-400: #F07143;
   --color-rust-500: #C2410C;
   --color-rust-600: #9C3409;
   --color-rust-700: #7A2A09;
@@ -16,7 +16,7 @@
   --color-rust-900: #3E1806;
 
   /* ---- Navy (secondary) ---- */
-  --color-navy-50:  #F1F5F9;
+  --color-navy-50:  #F8FAFC;
   --color-navy-100: #E2E8F0;
   --color-navy-200: #CBD5E1;
   --color-navy-300: #94A3B8;
@@ -38,23 +38,24 @@
   --color-teal-400: #2BC09A;
   --color-teal-500: #0D9488;
 
-  /* ---- Dark ground (hero and feature bands) ---- */
-  --color-ground: #0A1120;
+  /* ---- Dark ground (homepage and Constellation feature band) ---- */
+  --color-ground: #03050E;
   --color-on-dark: #F8FAFC;
-  --color-on-dark-muted: #94A3B8;
+  --color-on-dark-secondary: #E2E8F0;
+  --color-on-dark-muted: #CBD5E1;
 
-  /* ---- Cell colours on the dark ground (as in the 2026 Queen's deck) ---- */
+  /* ---- Cell colours on the dark ground ---- */
   --color-cell-seca: #BCC9DC;
   --color-cell-secb: #EB6235;
   --color-cell-cil:  #2BC09A;
   --color-cell-other: #33435E;
 
-  /* ---- Typography (no monospace) ---- */
-  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* ---- Typography (v2.0: 2 families only, tabular-nums for all numerals) ---- */
+  --font-display: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   /* ---- Animation ---- */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-standard: cubic-bezier(0.4, 0.0, 0.2, 1);
 }
 
@@ -66,22 +67,25 @@
   body {
     @apply bg-white text-navy-700 font-sans antialiased;
     font-size: 16px;
-    line-height: 1.6;
+    line-height: 1.62;
   }
 
   h1, h2, h3, h4 {
     @apply font-display;
-    font-weight: 300;
-    letter-spacing: -0.035em;
-    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
     text-wrap: balance;
   }
 
-  p { text-wrap: pretty; }
+  p {
+    text-wrap: pretty;
+  }
 
   a {
-    @apply text-rust-500 hover:text-rust-600 transition-colors;
+    @apply text-rust-500 hover:text-rust-600;
     text-decoration: none;
+    transition: color 180ms var(--ease-out-expo);
   }
 
   :focus-visible {
@@ -95,81 +99,101 @@
     @apply max-w-6xl mx-auto px-5 md:px-12;
   }
 
-  .page-title {
-    font-size: clamp(34px, 6vw, 54px);
-    line-height: 1.06;
-  }
-
+  /* ---- 3-size body typography scale below the hero ---- */
+  /* Tier 1: Section heading */
   .section-title {
-    font-size: clamp(28px, 4vw, 38px);
-    line-height: 1.1;
+    @apply font-display text-navy-700;
+    font-size: clamp(26px, 3vw, 32px);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.14;
   }
 
-  /* Smaller display heading inside a section */
+  /* Tier 2 (16px): Body prose, questions, card titles, subheadings — differentiated by weight, family, and ink */
   .item-title {
-    @apply font-display;
-    font-size: 22px;
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
+    @apply font-display text-navy-700;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.35;
   }
 
-  /* Research questions: upright and medium weight (no italics anywhere on the site) */
   .question {
-    @apply font-display;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
+    @apply font-display text-navy-700;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.35;
   }
 
-  .lede {
-    font-size: clamp(17px, 2vw, 19px);
-    line-height: 1.55;
+  .body-copy {
+    @apply font-sans text-navy-600;
+    font-size: 16px;
+    line-height: 1.62;
+    max-width: 65ch;
   }
 
-  /* Metadata: dates, venues, funders. Inter, sentence case, muted. */
+  /* Tier 3 (14px): Metadata, captions, dates, venues, navigation labels */
   .meta {
-    @apply text-navy-700/60;
+    @apply font-sans text-navy-500;
     font-size: 14px;
     line-height: 1.5;
   }
 
-  /* Headline numbers */
+  /* Numerals: ALL numbers use Instrument Sans tabular figures */
+  .tnum {
+    @apply font-display;
+    font-variant-numeric: tabular-nums;
+  }
+
   .stat {
     @apply font-display text-rust-500;
-    font-weight: 300;
-    letter-spacing: -0.04em;
+    font-weight: 600;
+    letter-spacing: -0.03em;
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
 
-  /* Navigation links ("See all", "Read more") are navy; rust is kept for emphasis and
-     links inside running text. */
+  /* Navigation links ("See all", "Explore") are navy; rust is reserved for focal emphasis and running-text links */
   .arrow-link {
-    @apply inline-flex items-center gap-1.5 font-medium text-navy-700 hover:text-navy-700;
-    font-size: 15px;
+    @apply inline-flex items-center gap-1.5 font-medium text-navy-700 hover:text-rust-500;
+    font-size: 14px;
+    transition: color 180ms var(--ease-out-expo);
   }
-  .arrow-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .arrow-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 
   .btn {
-    @apply inline-flex items-center gap-1.5 rounded-lg font-medium transition-colors;
-    padding: 11px 18px;
-    font-size: 15px;
+    @apply inline-flex items-center gap-2 rounded-lg font-medium;
+    padding: 11px 20px;
+    font-size: 16px;
+    line-height: 1.25;
+    transition: background-color 180ms var(--ease-out-expo), color 180ms var(--ease-out-expo), border-color 180ms var(--ease-out-expo), transform 140ms var(--ease-out-expo);
   }
   .btn:active { transform: scale(0.98); }
   .btn-primary { @apply bg-rust-500 text-white hover:bg-rust-600 hover:text-white; }
   .btn-navy { @apply bg-navy-700 text-white hover:bg-navy-600 hover:text-white; }
-  .btn-secondary { @apply border border-navy-700/20 text-navy-700 hover:border-navy-700/40 hover:text-navy-700; }
+  .btn-secondary { @apply border border-navy-700/25 text-navy-700 hover:border-navy-700/50 hover:text-navy-700; }
   .btn-light { @apply bg-white text-navy-700 hover:bg-navy-100 hover:text-navy-700; }
 
-  /* Dark ground band: add to a section to switch its colours. */
+  /* Dark ground band: homepage and Constellation feature section */
   .dark-band {
     @apply bg-ground text-on-dark;
   }
-  .dark-band a:not(.btn) { @apply text-navy-200 hover:text-rust-200; }
+  .dark-band .section-title,
+  .dark-band .item-title,
+  .dark-band .question {
+    @apply text-on-dark;
+  }
+  .dark-band .body-copy {
+    @apply text-on-dark-secondary;
+  }
+  .dark-band a:not(.btn) { @apply text-on-dark-secondary hover:text-rust-200; }
   .dark-band .meta { @apply text-on-dark-muted; }
   .dark-band .stat { @apply text-rust-400; }
-  .dark-band a.arrow-link { @apply text-on-dark hover:text-on-dark; }
+  .dark-band a.arrow-link { @apply text-on-dark hover:text-rust-200; }
   .dark-band a.btn-light { @apply text-navy-700 hover:text-navy-700; }
   .dark-band .btn-primary { @apply hover:bg-rust-400; }
   .dark-band .btn-secondary { @apply border-white/25 text-on-dark hover:border-white/50 hover:text-on-dark; }

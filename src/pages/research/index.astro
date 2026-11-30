@@ -4,15 +4,17 @@ import PageHeader from '../../components/PageHeader.astro';
 
 const diseases = [
   {
+    id: 'ovarian-cancer',
     name: 'Ovarian cancer',
     title: 'The most lethal gynecologic malignancy.',
-    body: 'High-grade serous disease responds to first-line chemotherapy, only to return with resistance. Immunotherapies that transformed treatment in other cancers have had little benefit in ovarian cancer. We study why treatments fail and develop new therapeutic strategies.',
+    body: 'High-grade serous ovarian cancer typically responds to first-line platinum chemotherapy before relapsing with resistant disease, and current immunotherapies rarely produce durable benefit. We dissect cellular plasticity and tumour architecture to build more effective treatment strategies.',
     kind: 'ovarian',
   },
   {
+    id: 'endometriosis',
     name: 'Endometriosis',
     title: 'Chronic, under-studied, high-impact.',
-    body: "Affects 1 in 10 women, causing pain, infertility, and 7–10 years of diagnostic delay. Advanced lesions carry up to a 10-fold elevated risk of ovarian cancer. We're applying the tools that transformed cancer research to close this gap.",
+    body: 'Endometriosis affects roughly 1 in 10 women, causing chronic pain, infertility, and multi-year diagnostic delays alongside a 2–3× higher risk of ovarian cancer. We bring single-cell genomics, spatial profiling, and patient-derived models to close this research gap.',
     kind: 'endo',
   },
 ];
@@ -20,20 +22,20 @@ const diseases = [
 const pillars = [
   {
     t: 'Single-cell & spatial genomics',
-    b: 'We profile individual cells to reveal hidden diversity and cell states, and we map how those cells are organized in tissue. scRNA-seq, snPATHO-seq, and Xenium.',
+    b: 'We profile individual cells to uncover hidden phenotypic diversity and map how cells organize within intact tissue using scRNA-seq, snPATHO-seq, and Xenium spatial transcriptomics.',
   },
   {
     t: 'Patient-derived disease models',
-    b: 'We build organoid and primary cell models from patient samples. These systems reflect human biology and let us test findings and therapeutics.',
+    b: 'We establish organoid and primary stromal cell models directly from surgical specimens, grounding mechanistic and therapeutic testing in human biology.',
   },
   {
     t: 'Computational biology',
-    b: 'Cell-state inference, spatial neighborhood analysis, trajectory modeling, and integration across modalities.',
+    b: 'We develop and apply quantitative approaches for cell-state inference, spatial neighbourhood analysis, trajectory modelling, and multimodal data integration.',
   },
   {
     t: 'Ottawa GynePath Biobank',
-    b: 'Our research is powered by patient-contributed samples and clinical data, grounding every project in human biology from the start.',
-    note: 'More info soon',
+    b: 'Our research is powered by patient-contributed tissue, blood, living models, and clinical records collected at The Ottawa Hospital, forming the foundation of The Constellation Project.',
+    link: { href: '/biobank', label: 'Explore the biobank' },
   },
 ];
 
@@ -41,37 +43,63 @@ const questionGroups = [
   {
     title: 'Ovarian cancer',
     qs: [
-      { q: 'How does the tumour microenvironment shape cancer cell states and treatment response?', p: 'Tumour microenvironment', href: '/research/ovarian-cancer/malignant-states' },
-      { q: 'Why do high-grade serous ovarian cancers become resistant to chemotherapy after a strong initial response?', p: 'Treatment resistance' },
-      { q: 'How does the biology of rare ovarian cancer subtypes differ from high-grade serous disease?', p: 'Rare subtypes' },
-      { q: 'Why have immunotherapies failed in ovarian cancer?', p: 'Novel immunotherapies' },
+      {
+        q: 'How does the tumour microenvironment shape cancer cell states and treatment response?',
+        p: 'Tumour microenvironment',
+        href: '/research/ovarian-cancer/malignant-states',
+      },
+      {
+        q: 'Why do high-grade serous ovarian cancers become resistant to chemotherapy after a strong initial response?',
+        p: 'Treatment resistance',
+      },
+      {
+        q: 'How does the biology of rare ovarian cancer subtypes differ from high-grade serous disease?',
+        p: 'Rare subtypes',
+      },
+      {
+        q: 'Why have immunotherapies failed in ovarian cancer?',
+        p: 'Immune evasion & immunotherapy',
+      },
     ],
   },
   {
     title: 'Endometriosis',
     qs: [
-      { q: 'Can we detect endometriosis earlier?', p: 'Early detection' },
-      { q: 'Can developments in cancer therapeutics improve outcomes for women with endometriosis?', p: 'Novel immunotherapies' },
-      { q: 'How does endometriosis develop into ovarian cancer?', p: 'Progression' },
+      {
+        q: 'Can we detect endometriosis earlier?',
+        p: 'Early detection',
+      },
+      {
+        q: 'Can developments in cancer therapeutics improve outcomes for women with endometriosis?',
+        p: 'Targeted immunotherapies',
+      },
+      {
+        q: 'How does endometriosis develop into ovarian cancer?',
+        p: 'Malignant progression',
+      },
     ],
   },
 ];
 ---
 
-<BaseLayout title="Research — Cook Lab">
-  <PageHeader title="Research" cloud="/mosaic/header-research">
+<BaseLayout title="Research — Cook Lab" darkHeader overlayHeader>
+  <PageHeader
+    title="Research"
+    image="/mosaic/home-hero.webp"
+    srcset="/mosaic/home-hero-1440.webp 1440w, /mosaic/home-hero.webp 2880w"
+    position="right 30%"
+  >
     We study gynecologic diseases to understand their fundamental biology and translate discoveries into
     <em>better prevention, detection, and treatment</em>.
   </PageHeader>
 
-  <!-- Each disease, with the questions we're asking about it. The two cards share one row grid
-       (subgrid), so their names, descriptions and questions line up across the row. -->
+  <!-- Two disease focus areas sharing one subgrid so headers, intros, and question lists align -->
   <section>
-    <div class="d-grid wrap pb-10 md:pb-12">
+    <div class="d-grid wrap pt-10 pb-12 md:pt-12 md:pb-16">
       {diseases.map((d) => {
         const qs = questionGroups.find((g) => g.title === d.name)?.qs ?? [];
         return (
-          <article class="d-card">
+          <article id={d.id} class="d-card scroll-mt-24">
             <div class="d-visual">
               {d.kind === 'ovarian' ? (
                 <img
@@ -95,27 +123,26 @@ const questionGroups = [
                 />
               )}
             </div>
-            <h2 class="d-name d-pad pt-6 m-0">{d.name}</h2>
+            <h2 class="d-name d-pad pt-7 m-0">{d.name}</h2>
             <p class="d-line d-pad mt-2 mb-0">{d.title}</p>
-            <p class="d-pad mt-3 mb-0 text-[15px] text-navy-700/65">{d.body}</p>
-            <ul class="d-pad mt-6 mb-0 p-0 list-none">
+            <p class="d-pad mt-3 mb-0 text-[16px] leading-[1.6] text-navy-600">{d.body}</p>
+            <ul class="d-pad mt-6 mb-0 pb-7 md:pb-8 p-0 list-none">
               {qs.map((item) => (
-                <li class="py-3.5 border-t border-navy-700/10">
+                <li class="py-4 border-t border-surface-400">
                   {item.href ? (
                     <a href={item.href} class="q-link group block">
-                      <p class="question m-0 text-[18px] text-navy-700 group-hover:text-rust-600 transition-colors">{item.q}</p>
-                      <p class="mt-1 mb-0 text-[14px] font-medium text-rust-500">{item.p} →</p>
+                      <p class="question m-0 text-navy-700 group-hover:text-rust-600">{item.q}</p>
+                      <p class="mt-1.5 mb-0 text-[14px] font-medium text-rust-500">{item.p} <span aria-hidden="true">→</span></p>
                     </a>
                   ) : (
                     <>
-                      <p class="question m-0 text-[18px] text-navy-700">{item.q}</p>
-                      <p class="mt-1 mb-0 text-[14px] font-medium text-rust-500">{item.p}</p>
+                      <p class="question m-0 text-navy-700">{item.q}</p>
+                      <p class="mt-1.5 mb-0 text-[14px] font-medium text-rust-500">{item.p}</p>
                     </>
                   )}
                 </li>
               ))}
             </ul>
-            <p class="d-pad meta pt-5 pb-7 md:pb-8 m-0 border-t border-navy-700/10">More info soon</p>
           </article>
         );
       })}
@@ -123,20 +150,24 @@ const questionGroups = [
   </section>
 
   <!-- Approach: four pillars in a row -->
-  <section class="bg-surface-200 border-t border-navy-700/10">
-    <div class="wrap pt-10 pb-14 md:pt-12 md:pb-16">
+  <section class="bg-surface-200 border-t border-surface-400">
+    <div class="wrap py-14 md:py-20">
       <div class="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-3">
         <h2 class="section-title">Our approach</h2>
-        <p class="m-0 max-w-md text-[16px] text-navy-700/65">
-          We integrate experimental and computational methods to understand disease at unprecedented resolution.
+        <p class="m-0 max-w-lg text-[16px] leading-[1.6] text-navy-600">
+          We integrate patient-derived models, single-cell and spatial profiling, and computational biology to map disease across scales.
         </p>
       </div>
-      <div class="mt-10 grid gap-x-8 gap-y-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="mt-10 grid gap-x-8 gap-y-10 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {pillars.map((p) => (
-          <div class="border-t border-navy-700/15 pt-5">
-            <h3 class="pillar m-0">{p.t}</h3>
-            <p class="mt-3 mb-0 text-[15px] text-navy-700/70">{p.b}</p>
-            {p.note && <span class="block mt-2 meta">{p.note}</span>}
+          <div class="border-t border-navy-700/15 pt-5 flex flex-col">
+            <h3 class="item-title m-0">{p.t}</h3>
+            <p class="mt-3 mb-0 text-[16px] leading-[1.6] text-navy-600 flex-1">{p.b}</p>
+            {p.link && (
+              <a href={p.link.href} class="arrow-link mt-4">
+                {p.link.label} <span aria-hidden="true">→</span>
+              </a>
+            )}
           </div>
         ))}
       </div>
@@ -152,11 +183,11 @@ const questionGroups = [
   }
   .d-card {
     display: grid;
-    grid-row: span 6;
+    grid-row: span 5;
     grid-template-rows: subgrid;
     row-gap: 0;
-    border: 1px solid rgb(15 23 42 / 0.1);
-    border-radius: 16px;
+    border: 1px solid var(--color-surface-400);
+    border-radius: 14px;
     overflow: hidden;
     background: #fff;
   }
@@ -168,11 +199,11 @@ const questionGroups = [
     .d-pad { padding-left: 36px; padding-right: 36px; }
   }
   .d-visual {
-    height: 190px;
+    height: 196px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-bottom: 1px solid rgb(15 23 42 / 0.08);
+    border-bottom: 1px solid var(--color-surface-400);
   }
   .d-he {
     width: 100%;
@@ -180,25 +211,21 @@ const questionGroups = [
     object-fit: cover;
     display: block;
   }
-  /* Disease names bold, like the page names; the line under them light */
   .d-name {
     font-weight: 700;
-    font-size: 30px;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
+    font-size: clamp(26px, 3vw, 32px);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    color: var(--color-navy-700);
   }
   .d-line {
     font-family: var(--font-display);
-    font-weight: 300;
-    font-size: 20px;
-    line-height: 1.3;
-    letter-spacing: -0.015em;
-    color: rgb(15 23 42 / 0.75);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--color-navy-500);
   }
-  .pillar {
-    font-weight: 600;
-    font-size: 19px;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
+  .q-link .question {
+    transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 </style>

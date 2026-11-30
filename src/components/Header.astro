@@ -13,6 +13,7 @@ const { currentPath = '', dark = false, overlay = false } = Astro.props;
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/research', label: 'Research' },
+  { href: '/biobank', label: 'Biobank' },
   { href: '/people', label: 'People' },
   { href: '/publications', label: 'Publications' },
   { href: '/join', label: 'Join' },
@@ -28,9 +29,10 @@ function isActive(href: string): boolean {
   class:list={[
     'top-0 z-50 border-b',
     overlay ? 'site-header-overlay fixed inset-x-0 border-transparent' : 'sticky',
-    !overlay && (dark ? 'bg-ground border-transparent' : 'bg-white border-navy-700/10'),
+    !overlay && (dark ? 'bg-ground border-transparent' : 'bg-white border-surface-400'),
   ]}
   data-overlay={overlay ? '' : undefined}
+  data-dark={dark ? '' : undefined}
 >
   <nav class="wrap h-16 flex items-center gap-8" aria-label="Main">
     <a href="/" class="shrink-0" aria-label="Cook Lab home">
@@ -39,7 +41,7 @@ function isActive(href: string): boolean {
 
     <div class="flex-1"></div>
 
-    <div class="hidden md:flex items-center gap-8 text-[15px]">
+    <div class="hidden md:flex items-center gap-7 text-[14px] font-medium">
       {navLinks.map((link) => {
         const active = isActive(link.href);
         return (
@@ -47,7 +49,7 @@ function isActive(href: string): boolean {
             href={link.href}
             aria-current={active ? 'page' : undefined}
             class:list={[
-              'nav-link py-1 border-b-[1.5px] transition-colors',
+              'nav-link py-1 border-b-[1.5px]',
               active ? 'is-active border-navy-700' : 'border-transparent',
             ]}
           >
@@ -77,7 +79,7 @@ function isActive(href: string): boolean {
     </button>
   </nav>
 
-  <div id="mobile-menu" class:list={['md:hidden border-t', dark ? 'bg-ground border-white/8' : 'bg-white border-navy-700/10']} hidden>
+  <div id="mobile-menu" class:list={['md:hidden border-t', dark ? 'bg-ground border-white/10' : 'bg-white border-surface-400']} hidden>
     <div class="wrap py-2 flex flex-col">
       {navLinks.map((link) => {
         const active = isActive(link.href);
@@ -86,8 +88,8 @@ function isActive(href: string): boolean {
             href={link.href}
             aria-current={active ? 'page' : undefined}
             class:list={[
-              'nav-link py-3 text-[16px] border-b last:border-b-0',
-              dark ? 'border-white/8' : 'border-navy-700/10',
+              'nav-link py-3 text-[16px] font-medium border-b last:border-b-0',
+              dark ? 'border-white/10' : 'border-surface-400',
               active && 'is-active',
             ]}
           >
@@ -100,17 +102,22 @@ function isActive(href: string): boolean {
 </header>
 
 <style>
-  .nav-link { color: rgb(15 23 42 / 0.6); }
+  .nav-link {
+    color: var(--color-navy-500);
+    transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .nav-link:hover, .nav-link.is-active { color: var(--color-navy-700); }
-  :global(.dark-band) .nav-link { color: var(--color-on-dark-muted); }
-  :global(.dark-band) .nav-link:hover, :global(.dark-band) .nav-link.is-active { color: var(--color-on-dark); }
-  :global(.dark-band) .nav-link.is-active { border-color: var(--color-rust-400); }
+  header[data-dark] .nav-link { color: var(--color-on-dark-secondary); }
+  header[data-dark] .nav-link:hover, header[data-dark] .nav-link.is-active { color: var(--color-on-dark); }
+  header[data-dark] .nav-link.is-active { border-color: var(--color-rust-400); }
 
   /* Over the homepage hero: clear at the top of the page, solid once it scrolls */
-  .site-header-overlay { transition: background-color 250ms, border-color 250ms; }
+  .site-header-overlay {
+    transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .site-header-overlay.is-solid {
-    background-color: rgb(10 17 32 / 0.96);
-    border-color: rgb(255 255 255 / 0.08);
+    background-color: rgb(3 5 14 / 0.96);
+    border-color: rgb(255 255 255 / 0.1);
   }
 </style>
 

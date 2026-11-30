@@ -1,20 +1,28 @@
-/* Cook Lab — Colors & Type tokens
-   Drop into any HTML head. Use the CSS vars directly, or read from JS.
+/* Cook Lab — Colors & Type tokens (v2.0 Canonical)
+   Drop into any HTML <head>. Use the CSS vars directly, or mirror via tokens/tokens.jsx.
 
-   Default palette: Rust + Navy. Toggle dark mode via .dark class on <html> or <body>.
+   Typography:
+     - Instrument Sans (400/500/600/700): headers, titles, KPIs, and ALL numerals (tabular)
+     - IBM Plex Sans (400/500/600, italic for gene/species symbols): prose, captions, category labels
+     - Arial: journal manuscript figures only (strict Nature/Cell compliance)
+     - JetBrains Mono: code listings only (never eyebrows, badges, or metadata)
+
+   Default palette: Rust (#C2410C) + Deep Navy (#0F172A) on pure white (#FFFFFF).
+   Dark ground (#0A1120) via .dark class on <html>, <body>, or a hero/cover section.
 */
 
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Fraunces:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
   /* ---------- Type ---------- */
-  --font-display: 'Manrope', system-ui, sans-serif;
-  --font-display-alt: 'Fraunces', Georgia, serif;
-  --font-body: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace; /* code listings only; not for labels */
+  --font-display: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-numeral: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-body:    'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-figure:  Arial, Helvetica, sans-serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, 'SF Mono', monospace; /* code listings only */
 
-  --display-weight: 300;
-  --display-tracking: -0.035em;
+  --display-weight: 600;
+  --display-tracking: -0.025em;
 
   /* ---------- Color: Rust + Navy (default) ---------- */
   /* Primary — Terracotta / Rust */
@@ -22,7 +30,7 @@
   --rust-100: #FDE2D1;
   --rust-200: #FABEA0;
   --rust-300: #F59065;
-  --rust-400: #EB6235;
+  --rust-400: #F07143;
   --rust-500: #C2410C;
   --rust-600: #9C3409;
   --rust-700: #7A2A09;
@@ -30,7 +38,7 @@
   --rust-900: #3E1806;
 
   /* Secondary — Navy / Slate */
-  --navy-50:  #F1F5F9;
+  --navy-50:  #F8FAFC;
   --navy-100: #E2E8F0;
   --navy-200: #CBD5E1;
   --navy-300: #94A3B8;
@@ -41,25 +49,26 @@
   --navy-800: #0A1120;
   --navy-900: #050813;
 
-  /* Tertiary — warm off-white surfaces */
+  /* Surfaces */
   --warm-50:  #FFFFFF;
   --warm-100: #FDFEFE;
   --warm-200: #F8FAFC;
   --warm-300: #F1F5F9;
   --warm-400: #E2E8F0;
 
-  /* Brand accent — teal (subtle ovarian-cancer nod) */
+  /* Subtle ovarian-cancer accent */
   --teal-500: #0D9488;
   --teal-400: #2BC09A;
 
-  /* Warm off-white surface — reserved for the Warm Research palette / editorial use, NOT the default page background */
+  /* Warm editorial ground (Warm Research palette only) */
   --bg-warm: #F0EEE9;
 
-  /* Dark ground — optional; title and section-break slides, report covers, web hero bands */
+  /* Dark ground — title/section slides, dark poster mastheads, report covers, website homepage */
   --ground-dark:         var(--navy-800);  /* #0A1120 */
   --on-dark-text:        #F8FAFC;
-  --on-dark-muted:       var(--navy-300);  /* #94A3B8 */
-  --on-dark-accent:      var(--rust-400);  /* #EB6235 */
+  --on-dark-secondary:   #E2E8F0;
+  --on-dark-muted:       #CBD5E1;
+  --on-dark-accent:      var(--rust-400);  /* #F07143 */
   --on-dark-accent-soft: var(--rust-200);  /* #FABEA0 */
 
   /* Semantic */
@@ -68,27 +77,29 @@
   --danger:  #B91C1C;
   --info:    #1D4ED8;
 
-  /* ---------- Semantic role tokens (light mode) ---------- */
-  --color-bg:           #FFFFFF;
-  --color-surface:      #FFFFFF;
-  --color-surface-alt:  var(--warm-300);
-  --color-elevated:     #FFFFFF;
-  --color-border:       rgba(15, 23, 42, 0.10);
-  --color-border-strong:rgba(15, 23, 42, 0.18);
+  /* ---------- Semantic role tokens (high-contrast light mode) ---------- */
+  --color-bg:            #FFFFFF;
+  --color-surface:       #FFFFFF;
+  --color-surface-alt:   var(--warm-200);
+  --color-elevated:      #FFFFFF;
+  --color-border:        #E2E8F0;
+  --color-border-strong: #CBD5E1;
 
-  --color-text:         #1E2A44;
-  --color-text-muted:   rgba(15, 23, 42, 0.64);
-  --color-text-faint:   rgba(15, 23, 42, 0.42);
+  /* High-contrast ink floor: never use faint #94A3B8 for readable prose or axis labels */
+  --color-text:           #0F172A;
+  --color-text-secondary: #1E293B;
+  --color-text-muted:     #334155;
+  --color-text-faint:     #475569;
 
-  --color-primary:      var(--rust-500);
-  --color-primary-hover:var(--rust-600);
-  --color-primary-soft: var(--rust-50);
-  --color-on-primary:   #FFFFFF;
+  --color-primary:       var(--rust-500);
+  --color-primary-hover: var(--rust-600);
+  --color-primary-soft:  var(--rust-50);
+  --color-on-primary:    #FFFFFF;
 
-  --color-secondary:    var(--navy-700);
-  --color-on-secondary: #FFFFFF;
+  --color-secondary:     var(--navy-700);
+  --color-on-secondary:  #FFFFFF;
 
-  --color-accent:       var(--teal-500);
+  --color-accent:        var(--teal-500);
 
   /* ---------- Spacing scale (px) ---------- */
   --space-0: 0;
@@ -109,26 +120,25 @@
   --space-15: 128px;
 
   /* ---------- Radii ---------- */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 22px;
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
   --radius-pill: 999px;
 
   /* ---------- Shadows (navy-tinted) ---------- */
-  --shadow-xs: 0 1px 2px rgba(15,23,42,0.04);
-  --shadow-sm: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
-  --shadow-md: 0 4px 12px rgba(15,23,42,0.08), 0 2px 4px rgba(15,23,42,0.04);
-  --shadow-lg: 0 12px 32px rgba(15,23,42,0.10), 0 4px 8px rgba(15,23,42,0.06);
-  --shadow-xl: 0 24px 64px rgba(15,23,42,0.14), 0 8px 16px rgba(15,23,42,0.08);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.07);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+  --shadow-xl: 0 24px 64px rgba(15, 23, 42, 0.16);
 
   /* ---------- Easing ---------- */
   --ease-standard:   cubic-bezier(0.4, 0.0, 0.2, 1);
   --ease-decelerate: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* ---------- Type scale (semantic) ---------- */
-  --fs-eyebrow: 11px;       /* mono uppercase */
+  /* ---------- Type scale ---------- */
   --fs-meta:    12px;
   --fs-body:    15px;
   --fs-body-lg: 17px;
@@ -136,31 +146,48 @@
   --fs-h5:      18px;
   --fs-h4:      22px;
   --fs-h3:      28px;
-  --fs-h2:      40px;
-  --fs-h1:      56px;
-  --fs-display: 72px;
-  --fs-hero:    96px;
+  --fs-h2:      38px;
+  --fs-h1:      52px;
+  --fs-display: 68px;
+  --fs-hero:    88px;
+
+  /* ---------- Data viz tokens ---------- */
+  --dv-highlight: #C2410C;
+  --dv-dark:      #475569;
+  --dv-slate:     #64748B;
+  --dv-slate-light: #94A3B8;
+  --dv-grey:      #CBD5E1;
+  --dv-background:#E2E8F0;
+  --dv-grid:      #E8EDF3;
+  --dv-cat-1: #C2410C; --dv-cat-2: #4870A5; --dv-cat-3: #E0BC69; --dv-cat-4: #4F9B9A;
+  --dv-cat-5: #75525F; --dv-cat-6: #B2D0E1; --dv-cat-7: #758B6A; --dv-cat-8: #222A51;
+  --dv-map-rust: #FDF5EF, #F8DFCD, #F1C6A9, #E9A984, #E18B5E, #D86D39, #CA5116, #B53E00, #962E02, #7A2204, #5B2010;
+  --dv-map-spatial-rust: #FDECE0, #F6B48E, #E3743D, #C2410C, #7A2204;
+  --dv-map-slate: #F4F7FB, #D3DEEA, #B4C5D7, #98ADC4, #7F97B2, #6983A1, #587292, #485F80, #374B6A, #263652, #16213A;
+  --dv-map-ember: #FDF5DF, #FADDA5, #F3B769, #E78F39, #D76821, #C14F2E, #A7403E, #873548, #622A4D, #372148, #101934;
+  --dv-map-slate-rust: #244877, #456B95, #6689AD, #90ABC7, #C4D2E1, #F7F6F5, #F4D3C2, #E1A07F, #C26E45, #A14013, #7D2604;
 }
 
-/* ---------- Dark ground / dark mode ----------
-   Add .dark to a page or to one section (a hero band, a cover page) to put it on the dark ground. */
+/* ---------- Dark ground / dark mode ---------- */
 .dark, [data-theme="dark"] {
-  --color-bg:           var(--ground-dark);
-  --color-surface:      var(--navy-700);
-  --color-surface-alt:  var(--navy-600);
-  --color-elevated:     var(--navy-600);
-  --color-border:       rgba(255, 255, 255, 0.08);
-  --color-border-strong:rgba(255, 255, 255, 0.16);
+  --color-bg:            var(--ground-dark);
+  --color-surface:       var(--navy-700);
+  --color-surface-alt:   var(--navy-600);
+  --color-elevated:      var(--navy-600);
+  --color-border:        rgba(255, 255, 255, 0.10);
+  --color-border-strong: rgba(255, 255, 255, 0.20);
+  --dv-grid:             rgba(255, 255, 255, 0.16);
 
-  --color-text:         var(--on-dark-text);
-  --color-text-muted:   var(--on-dark-muted);
-  --color-text-faint:   rgba(248, 250, 252, 0.48);
+  --color-text:           var(--on-dark-text);
+  --color-text-secondary: var(--on-dark-secondary);
+  --color-text-muted:     var(--on-dark-muted);
+  --color-text-faint:     #94A3B8;
 
-  --color-primary:      var(--on-dark-accent);
-  --color-primary-hover:var(--on-dark-accent-soft);
-  --color-primary-soft: var(--rust-900);
-  --color-secondary:    var(--navy-200);
-  --color-on-secondary: var(--navy-900);
+  --color-primary:        var(--on-dark-accent);
+  --color-primary-hover:  var(--on-dark-accent-soft);
+  --color-primary-soft:   var(--rust-900);
+  --color-secondary:      var(--navy-100);
+  --color-on-secondary:   var(--navy-900);
 }
 
 /* ---------- Element defaults ---------- */
@@ -177,66 +204,94 @@ h1, h2, h3, h4, .display {
   font-family: var(--font-display);
   font-weight: var(--display-weight);
   letter-spacing: var(--display-tracking);
-  line-height: 1.05;
+  line-height: 1.12;
+  color: var(--color-text);
   margin: 0;
 }
 h1 { font-size: var(--fs-h1); }
 h2 { font-size: var(--fs-h2); }
 h3 { font-size: var(--fs-h3); }
-h4 { font-size: var(--fs-h4); font-weight: 500; letter-spacing: -0.02em; }
-h5 { font-size: var(--fs-h5); font-family: var(--font-body); font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+h4 { font-size: var(--fs-h4); letter-spacing: -0.018em; }
+h5 { font-size: var(--fs-h5); font-family: var(--font-display); font-weight: 600; letter-spacing: -0.014em; margin: 0; }
 h6 { font-size: var(--fs-h6); font-family: var(--font-body); font-weight: 600; margin: 0; }
 
-p {
-  margin: 0 0 1em;
-  text-wrap: pretty;
-}
-
-a {
-  color: var(--color-primary);
-  text-decoration: none;
-  transition: color 150ms var(--ease-standard);
-}
+p { margin: 0 0 1em; text-wrap: pretty; color: var(--color-text-secondary); }
+a { color: var(--color-primary); text-decoration: none; transition: color 150ms var(--ease-standard); }
 a:hover { text-decoration: underline; }
 
-/* Legacy: mono uppercase eyebrows. Kept so older templates render; don't use in new work
-   (see docs/design-system.md → Casing). */
-.eyebrow,
-.mono-label {
-  font-family: var(--font-mono);
-  font-size: var(--fs-eyebrow);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
+/* Numerals: ALL numbers (tables, KPIs, ticks, badges, sparkbars) use Instrument Sans tabular figures */
+.tnum, .numeral {
+  font-family: var(--font-numeral);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Content headings: equal-weight Instrument 600 with single rust focal phrase */
+.accent, .claim-focus {
+  font-style: normal;
+  font-weight: inherit;
   color: var(--color-primary);
 }
 
-/* Editorial italic display — for pull-quote questions */
-.display-italic {
+/* Title slide T3 treatment (default): light-regular Instrument 400 + bold pure white 600 focus */
+.title-t3 {
   font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: #CBD5E1;
+}
+.title-t3 strong {
+  font-weight: 600;
+  color: #FFFFFF;
 }
 
-/* Number readout — used in big-number bands */
+/* Gene symbols and species names: the one italic in Cook Lab prose */
+.gene, .species { font-style: italic; }
+
+/* Display KPIs */
 .big-number {
-  font-family: var(--font-display);
-  font-weight: 300;
+  font-family: var(--font-numeral);
+  font-weight: 600;
   font-size: var(--fs-display);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   line-height: 1;
   color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 .big-number-sub {
   font-family: var(--font-body);
   font-size: 14px;
   color: var(--color-text-muted);
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
-/* Cards */
+/* Circle list bullets (reports, poster takeaway boxes) */
+.list-circle { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.list-circle li { padding-left: 14px; position: relative; color: var(--color-text-secondary); }
+.list-circle li::before {
+  content: ""; position: absolute; left: 0; top: 0.55em;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--color-primary);
+}
+
+/* Pill-rounded inline bars (slides, posters, reports — never manuscript figures) */
+.bar-pill { display: inline-block; height: 7px; border-radius: var(--radius-pill); background: var(--color-primary); }
+.bar-pill.muted { background: var(--dv-dark); }
+
+/* Step badges (P1 poster navigation — navy keeps rust single-role!) */
+.step-badge {
+  display: inline-block; font-family: var(--font-numeral); font-weight: 600;
+  font-size: 10px; line-height: 1.2; padding: 2px 6px; border-radius: var(--radius-xs);
+  background: var(--navy-700); color: #FFFFFF; font-variant-numeric: tabular-nums;
+}
+
+/* Neutral IMRaD pills (P2 poster navigation) */
+.imrad-pill {
+  display: inline-block; font-family: var(--font-display); font-weight: 600;
+  font-size: 10.5px; padding: 2.5px 9px; border-radius: var(--radius-pill);
+  background: #EEF2F6; color: var(--navy-700);
+}
+
+/* Cards & Buttons */
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -245,49 +300,21 @@ a:hover { text-decoration: underline; }
   padding: var(--space-8);
   transition: box-shadow 200ms var(--ease-standard), border-color 200ms var(--ease-standard);
 }
-.card:hover {
-  box-shadow: var(--shadow-md);
-  border-color: var(--color-border-strong);
-}
+.card:hover { box-shadow: var(--shadow-md); border-color: var(--color-border-strong); }
 
-/* Buttons */
 .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: 10px 18px;
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 500;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--space-4);
+  padding: 10px 18px; font-family: var(--font-body); font-size: 14px; font-weight: 500;
+  border-radius: var(--radius-sm); border: 1px solid transparent; cursor: pointer;
   transition: all 150ms var(--ease-standard);
 }
-.btn-primary {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
+.btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
 .btn-primary:hover { background: var(--color-primary-hover); text-decoration: none; }
-.btn-primary:active { transform: scale(0.98); }
-
-.btn-secondary {
-  background: transparent;
-  color: var(--color-text);
-  border-color: var(--color-border-strong);
-}
+.btn-navy { background: var(--navy-700); color: #FFFFFF; }
+.btn-navy:hover { background: var(--navy-600); text-decoration: none; }
+.btn-secondary { background: transparent; color: var(--color-text); border-color: var(--color-border-strong); }
 .btn-secondary:hover { background: var(--color-surface-alt); text-decoration: none; }
 
-.btn-ghost {
-  background: transparent;
-  color: var(--color-primary);
-  padding: 8px 0;
-}
-.btn-ghost:hover { color: var(--color-primary-hover); }
-
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

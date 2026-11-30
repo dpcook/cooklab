@@ -10,12 +10,12 @@ type Pub = {
   authors: string;
   year: number;
   href?: string;
-  /** Our own page for the paper (the interactive version), linked under the entry. */
+  /** Interactive overview page for the study, linked below the entry. */
   web?: string;
 };
 
-// Curated set — first- and senior-author publications only.
-// Migrated from ~/Lab/CV/cv-master.md. Reverse chronological.
+// Curated selection of first-, senior-, and major collaborative publications.
+// Published article titles are preserved verbatim. Reverse chronological.
 const publications: Pub[] = [
   {
     venue: 'bioRxiv', preprint: true,
@@ -89,6 +89,7 @@ const publications: Pub[] = [
       'Ovarian cancer and the evolution of subtype classifications using transcriptional profiling',
     authors: '<strong>Cook DP</strong>, Vanderhyden BC',
     year: 2019,
+    href: 'https://doi.org/10.1093/biolre/ioz099',
   },
   {
     venue: 'PLOS Genetics',
@@ -111,8 +112,12 @@ const years = Object.keys(byYear)
   .sort((a, b) => b - a);
 ---
 
-<BaseLayout title="Publications — Cook Lab">
-  <PageHeader title="Publications" cloud="/mosaic/header-publications">
+<BaseLayout title="Publications — Cook Lab" darkHeader overlayHeader>
+  <PageHeader
+    title="Publications"
+    image="/mosaic/header-dark-publications.webp"
+    position="center center"
+  >
     Select publications from the lab.
     <Fragment slot="sub">
       For the complete list of publications, see Dr. Cook's
@@ -120,16 +125,15 @@ const years = Object.keys(byYear)
         href="https://scholar.google.ca/citations?user=aBCxvUIAAAAJ&hl=en"
         target="_blank"
         rel="noopener noreferrer"
-        class="underline underline-offset-3"
       >Google Scholar</a>.
     </Fragment>
   </PageHeader>
 
-  <section class="border-t border-navy-700/10">
+  <section class="border-t border-surface-400">
     <div class="wrap py-12 md:py-16">
       {years.map((year) => (
-        <div class="grid gap-2 md:gap-12 grid-cols-1 md:grid-cols-[1fr_4fr] py-6 md:py-8 border-b border-navy-700/10 last:border-b-0">
-          <h2 class="font-display text-navy-700 text-[30px] md:text-[34px] tabular-nums" style="font-weight: 300; letter-spacing: -0.03em; line-height: 1.2;">{year}</h2>
+        <div class="grid gap-2 md:gap-12 grid-cols-1 md:grid-cols-[1fr_4fr] py-7 md:py-9 border-b border-surface-400 last:border-b-0">
+          <h2 class="section-title tnum m-0">{year}</h2>
           <ul class="m-0 p-0 list-none">
             {byYear[year].map((p, i) => {
               const Tag = p.href ? 'a' : 'div';
@@ -139,17 +143,17 @@ const years = Object.keys(byYear)
                     href={p.href}
                     target={p.href ? '_blank' : undefined}
                     rel={p.href ? 'noopener noreferrer' : undefined}
-                    class="group block text-navy-700 hover:text-navy-700"
+                    class="pub-entry group block text-navy-700 hover:text-navy-700"
                   >
-                    <span class="block text-[17px] font-medium leading-snug group-hover:text-rust-600 transition-colors" style="letter-spacing: -0.01em;">
+                    <span class="block item-title group-hover:text-rust-600">
                       {p.title}
                     </span>
-                    <span class="block mt-1.5 text-[14px] text-navy-700/65 leading-snug" set:html={p.authors} />
-                    <span class="block mt-1 meta">
+                    <span class="block mt-1.5 meta leading-snug" set:html={p.authors} />
+                    <span class="block mt-1 meta font-medium text-navy-600">
                       <span>{p.venue}</span>{p.preprint && ' preprint'}
                     </span>
                   </Tag>
-                  {p.web && <a href={p.web} class="arrow-link mt-2">Interactive overview →</a>}
+                  {p.web && <a href={p.web} class="arrow-link mt-2.5">Interactive overview <span aria-hidden="true">→</span></a>}
                 </li>
               );
             })}
@@ -159,3 +163,9 @@ const years = Object.keys(byYear)
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .pub-entry .item-title {
+    transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+</style>

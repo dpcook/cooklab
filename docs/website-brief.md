@@ -1,14 +1,15 @@
 # Cook Lab Website — Design Brief
 
-Context document for Claude Design. Written to be self-contained — paste the relevant pages in when designing each surface.
+Canonical website design brief for Cook Lab (v2.0 — Instrument Sans + IBM Plex Sans). Self-contained reference for designing and building each surface.
 
 ---
 
 ## 1. Identity
 
 - **Lab name:** Cook Lab *(word and mark together per the existing Design Spec)*
-- **Mission (hero copy):** *Decode the biology of gynecologic disease to design new approaches for prevention, detection, and treatment.*
-- **Tagline (small, used in footer and secondary moments):** *Decode. Design. Deliver.*
+- **Mission:** Decode the biology of gynecologic disease to design new approaches for prevention, detection, and treatment.
+- **Short mission line (homepage hero, under the tagline):** Improving outcomes for those with gynecologic disease
+- **Tagline (the homepage hero headline, bold and stacked; also the footer):** **Decode. Design. Deliver.**
 - **Affiliation line:** Ottawa Hospital Research Institute · University of Ottawa
 - **PI:** David P. Cook, PhD — Scientist (Cancer Research Program, OHRI); Assistant Professor (Dept. of Cellular & Molecular Medicine, University of Ottawa)
 - **Research field:** single-cell and spatial genomics of gynecologic disease (ovarian cancer, endometriosis)
@@ -24,18 +25,22 @@ Context document for Claude Design. Written to be self-contained — paste the r
 
 Use the existing **Cook Lab Design Spec** as the source of truth for colors, type, components, data-viz palettes, and logos. Summary:
 
-- **Palette (default):** Rust `#C2410C` primary, Navy `#1E3A5F` secondary, white `#FFFFFF` background (light mode). Alternates: Rust/Teal, Teal Noir (dark mode hero moments), Warm Research.
-- **Type:** Manrope (light weights for display) + Inter (body). Fraunces as editorial alternative.
+- **Palette (default):** Rust `#C2410C` primary, Navy `#0F172A` secondary, white `#FFFFFF` background (light mode). Alternates: Rust/Teal, Teal Noir (dark mode hero moments), Warm Research.
+- **Rust use:** rust for the hero emphasis, the cells' highlighted state (SecB), the mark, links in running text, and title hover. Navy for the hero button, `See all →` and card links, and the active nav underline. Slate for news and publication tags. See `design-system.md → Color`.
+- **Type:** Instrument Sans (400/500/600/700 for all headings, display titles, and numerals; tabular-nums) + IBM Plex Sans (400/500/600 for body copy, labels, and metadata; italic strictly for gene/species names). Content headings use equal-weight Instrument 600 with at most one rust focal phrase; hero dark title uses Instrument 400 base + Instrument 600 pure white emphasis. No serif alternative. High-contrast ink floor (`#0F172A` / `#1E293B` / `#334155`). See `design-system.md → Typography`.
 - **Mark:** the cluster graph (five cell states, one in rust) — don't substitute. On the dark homepage use the `-dark` files.
-- **Modes:** light and dark, both shipped. Most of the site lives in light; dark mode is a toggle for eye comfort and a few hero/section moments. The dark ground is `#0A1120` (see `design-system.md → Dark ground`).
+- **Grounds:** the homepage is dark from hero to footer; every inside page is white. The dark ground is `#0A1120` (see `design-system.md → Dark ground`).
 
 ### 2b. Signature visual moves — the site's motion language
 
 The website is the right medium to bring the lab's science to life in ways a PDF can't. Lean into this. Design each page assuming real lab data will be used (real UMAPs, real spatial slides, real organoid photos), not stock imagery or generic medical photography.
 
-Six signature moves to draw from:
+Signature moves to draw from:
 
-1. **UMAP ↔ Spatial morph** (homepage hero, disease pages)
+0. **Glass mosaic** (homepage hero, page headers, homepage question cards)
+   A Xenium section drawn as glass tiles, one per cell, coloured by cell type (`design-system.md → Glass mosaic`). On the dark homepage it fills the hero; on white pages it sits at the right of each header on pale stone tiles, inside the content column (it ends at the column's right edge, not in the page margin), and dissolves into the page on every side. On the question cards the toned H&E shows at rest and the tiles fade in over it on hover.
+
+1. **UMAP ↔ Spatial morph** (disease and project pages)
    Single cells live in two coordinate systems: a gene-expression UMAP and their actual spatial tissue position (Visium / Xenium X-Y). Scroll-triggered, the points interpolate from one layout to the other — each point colored by cell type. This is the lab's core methodology in a single continuous motion. Use it once as a hero, not as decoration everywhere.
 
 2. **Tissue fluorescence & histology anchors**
@@ -45,7 +50,7 @@ Six signature moves to draw from:
    Use consistently for project-page heroes — visually distinctive, doubles as a cell-type legend.
 
 4. **Big-number bands** (disease pages, project pages)
-   Real stats: "142 patients", "1.4M cells profiled", "38 Visium slides", "12 Xenium sections". Manrope display at ~56px, Inter sub-labels.
+   Real stats: "142 patients", "1.4M cells profiled", "38 Visium slides", "12 Xenium sections". Instrument Sans 600 at ~56px (tabular numerals), IBM Plex Sans sub-labels.
 
 5. **Spatial Visium / Xenium grids**
    Hex-grid overlays showing niche identity or gene expression on tissue. Use for project-page figure panels and homepage accents.
@@ -54,7 +59,8 @@ Six signature moves to draw from:
    Curved lines through UMAP space showing state transitions (e.g., how SecA → SecB → Cil states emerge under treatment). Good for the treatment-resistance project page.
 
 **Interaction principles:**
-- Scroll-triggered or viewer-triggered animations. The homepage hero morph may loop gently (it shows real data); nothing else autoplays.
+- Scroll-triggered or viewer-triggered animations. The homepage hero may run one ambient loop, the tile shimmer (a few tiles at a time catch the light); nothing else autoplays.
+- No lights that follow the pointer and no bands of light sweeping across images.
 - Static-first — the page must work without JavaScript and without motion.
 - Respect `prefers-reduced-motion`: animations collapse to the end-state.
 - Lazy-load heavy visualizations below the fold.
@@ -132,7 +138,7 @@ Homepage card copy for each (2-3 sentence framing, same voice throughout):
 
 Each page includes: purpose, layout, copy scaffold (real, not placeholder), visual prescriptions.
 
-**Casing note (September 2026 revision):** labels, titles and tags written in capitals below (`OUR APPROACH`, `CIHR PROJECT GRANT · 2025–2030`) give the copy, not the casing. Set them in sentence case in Inter, per `design-system.md → Casing`. A "label" above a heading is dropped or becomes the heading itself.
+**Casing note (September 2026 revision):** labels, titles and tags written in capitals below (`OUR APPROACH`, `CIHR PROJECT GRANT · 2025–2030`) give the copy, not the casing. Set them in sentence case in IBM Plex Sans, per `design-system.md → Brand Identity & Voice`. A "label" above a heading is dropped or becomes the heading itself.
 
 ### 5.1 Home (/)
 
@@ -143,16 +149,14 @@ Each page includes: purpose, layout, copy scaffold (real, not placeholder), visu
 The homepage is intentionally lean — it establishes identity, hooks via questions, surfaces recent work, and gets out of the way. Disease cards, approach cards, and the biobank strip live on the Research page / Biobank page respectively; don't duplicate them here.
 
 1. **Hero**
-   - Mark + wordmark (top-left or centered)
-   - Affiliation line below the tagline: *Ottawa Hospital Research Institute · University of Ottawa* (Inter, muted)
-   - Mission in Manrope display (~48-56px): *Decode the biology of gynecologic disease to design new approaches for prevention, detection, and treatment.*
-   - Tagline small below: *Decode · Design · Deliver.*
-   - Visual anchor: the **UMAP ↔ spatial morph** animation sits to the right of the mission (or beneath on mobile). Subtle; not loud.
-   - **Layout:** text column should be wider than the visual (not 50/50). Target ~60/40 so the affiliation line doesn't wrap and the mission reads in two lines max.
+   - Full-bleed glass mosaic of a tumour section, tissue on the right, fading into the dark ground on the left and at the foot. The navigation sits on it, clear until the page scrolls.
+   - Tagline stacked on three lines, Instrument Sans 600 (~88px desktop): **Decode. / Design. / Deliver.**
+   - Short mission line under it, Instrument Sans 400, light slate: Improving outcomes for those with gynecologic disease
+   - One button, white with navy text: `Explore our research →`
 
 2. **Questions we're asking**
    - Section heading (sentence case): *Questions we're asking*
-   - 3 of the 6 questions shown in a rotating card row (client-side pick on page load, or editorial choice). Each card: question in editorial italic Manrope 22-26px, 2-3 sentence framing (Inter 14px, `textMuted`), `[Explore →]` linking to project page.
+   - 3 of the 6 questions shown in a card row (editorial choice). Each card: a strip of the toned H&E over which the glass tiles fade in on hover, each in place (the question's cell types first), the question in Instrument Sans 600 22-26px (white, rust-400 on hover), 2-3 sentence framing (IBM Plex Sans 15px, muted), and a link to the project.
    - Below cards: *See all our research →* link to Research hub.
 
 3. **Latest**
@@ -173,24 +177,18 @@ The homepage is intentionally lean — it establishes identity, hooks via questi
 
 **Sections:**
 
-1. **Header**
-   - Label: `OUR RESEARCH`
-   - Mission (slightly longer than home): *"We study gynecologic diseases to understand their fundamental biology and translate discoveries into better prevention, detection, and treatment."*
-   - Tagline large: *Decode. Design. Deliver.*
+1. **Header** (the inside-page header, as on every white page)
+   - Page name in Instrument Sans 600: **Research**
+   - The page's opening line under it, Instrument Sans 400: "We study gynecologic diseases to understand their fundamental biology and translate discoveries into **better prevention, detection, and treatment**." (accent phrase in rust Instrument Sans 600)
+   - Glass-mosaic cloud on the right, dissolving into the white page.
 
-2. **Disease focus areas** (expanded from home)
-   - 2 large cards as on home, but with fuller framing (3-4 sentences each) and a lead visual (spatial slide for OC, endometrial histology for endo).
-   - Each card clickable → disease page.
+2. **Disease cards, each with its questions**
+   - 2 cards side by side. Each: a lead visual (the H&E toned to slate for OC; the diagnosis timeline for endometriosis, which has no tissue of its own yet), the disease name in Instrument Sans 600, a Instrument Sans 400 one-liner, 2-3 sentences, then that disease's three questions (Instrument Sans 600), each with its project name in rust. The two cards share rows, so their questions line up. No statistic on the cards.
+   - Each card links to its disease page once that page is linked from the hub.
 
-3. **Research questions** (full list)
-   - Section label: `WHAT WE'RE ASKING`
-   - All 6 questions listed, grouped under their disease. Each question links to its project page.
-   - Layout: 2 columns (Ovarian Cancer / Endometriosis), questions stacked as editorial italics with a short sub-line ("→ Treatment resistance project").
-
-4. **Our approach** (full treatment)
-   - Section label: `OUR APPROACH`
-   - Intro line: "We integrate experimental and computational methods to understand disease at unprecedented resolution."
-   - 4 cards in a grid (2×2 or 1×4 depending on width). Each with icon, pillar name, 2-3 sentence description:
+3. **Our approach**
+   - Title and intro line ("We integrate experimental and computational methods to understand disease at unprecedented resolution.") on one row.
+   - 4 pillars in a row (2×2 on tablets). Each with pillar name (Instrument Sans 600) and a 2-3 sentence description:
      - **Single-cell & spatial genomics:** "We profile individual cells to reveal hidden diversity and cell states, and we map how those cells are organized in tissue. Our workflows span scRNA-seq, snPATHO-seq, and Xenium spatial transcriptomics."
      - **Patient-derived disease models:** "We build organoid and primary cell models from patient samples — systems that let us test our findings and evaluate new therapeutics in biology that reflects human disease."
      - **Computational biology:** "We develop and apply methods to extract biological insight from complex data. Cell-state inference, spatial neighborhood analysis, trajectory modeling, and integration across modalities."
@@ -209,8 +207,8 @@ The homepage is intentionally lean — it establishes identity, hooks via questi
 1. **Hero**
    - Scroll-triggered UMAP ↔ spatial morph OR still hero image (multiplex IF of HGSC tumor).
    - Small label: `RESEARCH / OVARIAN CANCER`
-   - Title (Manrope display, 48-64px): *Ovarian Cancer*
-   - Positioning one-liner below (Manrope italic, 20-24px): *"The most lethal gynecologic malignancy. We're decoding its complexity to design smarter treatments."*
+   - Title (Instrument Sans 600, 48-64px): *Ovarian Cancer*
+   - Positioning one-liner below (Instrument Sans 400, 20-24px): "The most lethal gynecologic malignancy. We're decoding its complexity to design smarter treatments."
 
 2. **The challenge**
    - Section label: `THE CHALLENGE`
@@ -222,7 +220,7 @@ The homepage is intentionally lean — it establishes identity, hooks via questi
 3. **Current projects** (3 cards, each with the question as headline)
 
    **Card 1**
-   - Driving question (editorial italic): *"Why does chemotherapy stop working?"*
+   - Driving question (Instrument Sans 600): "Why does chemotherapy stop working?"
    - Title: `CELL STATE PLASTICITY AND TREATMENT RESISTANCE`
    - Thumbnail: cell-state trajectory visualization
    - Body: "We've identified distinct cell states that emerge during chemotherapy in HGSC tumors — the SecA, SecB, and ciliated (Cil) epitypes. These states are conserved across patients and enriched after treatment. We're testing whether blocking state transitions can prevent resistance before it develops."
@@ -300,7 +298,7 @@ The homepage is intentionally lean — it establishes identity, hooks via questi
 Two treatments:
 
 **(a) Hero project treatment** — for 1-2 flagship projects. Use the full infographic pattern from the existing `ArtboardProjectPage`:
-- Driving question as oversized italic hero quote
+- Driving question as an oversized hero question (Instrument Sans 600)
 - Big-number band (patients, cells, samples, sites)
 - Figure panel (UMAP + spatial overlay + composition bars)
 - Cohort breakdown matrix
@@ -442,7 +440,7 @@ Copy scaffolds for each of the 6 projects:
 - Header: `PUBLICATIONS` label + headline number (e.g. *Twenty-eight papers.*)
 - Filter chips: **All · Peer-reviewed · Preprints · Methods · Reviews**
 - Reverse chronological, grouped by year (subheadings: `2026 / 2025 / 2024 / ...`)
-- Each entry: year, venue (italic display), title (main), authors (PI bolded), type tag (small Inter chip), DOI/preprint link
+- Each entry: year, venue (muted IBM Plex Sans), title (main), authors (PI bolded), type tag (small IBM Plex Sans chip), DOI/preprint link
 - Highlight flag (visual treatment: a rust dot before the title) for featured/flagship papers
 
 **Data authoring:** hand-curated TypeScript or Content Collection. Migrated from David's existing CV/publications list. Paper-by-paper control over what appears and what's highlighted.
@@ -481,19 +479,19 @@ Copy scaffolds for each of the 6 projects:
 
 ---
 
-## 6. Tone directives (for Claude Design's copywriting within mocks)
+## 6. Tone directives
 
 - First person plural throughout ("we study", "we're developing").
 - Active, present tense: decode, map, identify, develop, pursue, test, build, trace.
 - Avoid: "hope to", "aim to", "we aspire", "we are excited to".
 - Avoid: "revolutionary", "world-class", "cutting-edge" (unless the context genuinely demands it — "state-of-the-art" sparingly).
 - Use one-liner context for non-specialists — briefly — then continue at peer-to-peer level. Example: "Endometriosis affects 1 in 10 women" before diving in.
-- Questions should feel like pull quotes: italic Manrope display, set off from body.
+- Questions are set upright in Instrument Sans 600, set off from body. No italics.
 - Numbers beat adjectives. "142 patients" > "many patients". "7-10 years to diagnosis" > "late diagnosis".
 
 ---
 
-## 7. Technical notes (for the implementer, not Claude Design)
+## 7. Technical notes
 
 *These do not affect the design; including so the designer knows constraints.*
 
@@ -519,4 +517,4 @@ Copy scaffolds for each of the 6 projects:
 
 ---
 
-*Brief prepared to accompany the Cook Lab Design Spec. When designing a new page in Claude Design, paste the relevant page spec (§5.x) plus §2 (Visual direction) as context.*
+*Canonical website brief accompanying `docs/design-system.md` and `spec/Cook Lab Design Spec.html` (v2.0).*

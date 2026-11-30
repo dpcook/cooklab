@@ -3,58 +3,56 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Cook Lab — Web UI Kit</title>
-  <link rel="stylesheet" href="../../colors_and_type.css" />
+  <title>Cook Lab — Web UI Kit (v2.0 Canonical)</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <link rel="stylesheet" href="../tokens/colors_and_type.css" />
   <style>
     body { padding: 0; margin: 0; }
-    .kit-section { max-width: 1200px; margin: 0 auto; padding: 80px 48px; border-bottom: 1px solid var(--color-border); }
-    .kit-eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--color-primary); margin-bottom: 12px; }
-    .kit-title { font-family: var(--font-display); font-weight: 300; letter-spacing: -.035em; font-size: 32px; margin-bottom: 24px; }
+    .kit-section { max-width: 1200px; margin: 0 auto; padding: 72px 48px; border-bottom: 1px solid var(--color-border); }
+    .kit-tag { display: inline-block; font-family: var(--font-display); font-weight: 600; font-size: 12px; color: var(--color-text); background: #EEF2F6; padding: 3px 10px; border-radius: 999px; margin-bottom: 14px; }
+    .kit-title { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.025em; font-size: 32px; color: var(--color-text); margin-bottom: 24px; }
 
     /* Header */
     .lab-header { display:flex; justify-content:space-between; align-items:center; padding: 24px 48px; max-width: 1200px; margin: 0 auto; }
-    .lab-mark { display:flex; align-items:center; gap:12px; }
-    .lab-wordmark { font-family: var(--font-display); font-weight: 300; letter-spacing: -.03em; font-size: 24px; color: var(--color-text); }
-    .lab-wordmark b { font-weight: 600; }
-    .lab-nav { display:flex; gap:32px; font-size: 14px; }
+    .lab-nav { display:flex; gap:32px; font-size: 14.5px; font-weight: 500; }
     .lab-nav a { color: var(--color-text); }
-    .lab-nav a.active { border-bottom: 1.5px solid var(--color-primary); padding-bottom: 3px; }
+    .lab-nav a.active { border-bottom: 2px solid var(--color-primary); padding-bottom: 3px; }
 
-    /* Hero */
-    .hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: center; }
-    .hero-eyebrow { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--color-primary); margin-bottom: 24px; }
-    .hero-title { font-family: var(--font-display); font-weight: 300; letter-spacing: -.04em; font-size: 88px; line-height: 1; margin-bottom: 24px; }
-    .hero-title em { font-style: italic; color: var(--color-text-muted); }
-    .hero-lede { font-size: 18px; line-height: 1.5; color: var(--color-text-muted); max-width: 460px; margin-bottom: 32px; }
+    /* Dark Homepage Hero (T3 seamless full-bleed mosaic) */
+    .hero-wrap { position: relative; background: #0A1120; color: #F8FAFC; overflow: hidden; }
+    .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 82% center; opacity: 0.9; }
+    .hero-scrim { position: absolute; inset: 0; background: linear-gradient(96deg, rgba(10,17,32,0.97) 0%, rgba(10,17,32,0.88) 46%, rgba(10,17,32,0.35) 72%, rgba(10,17,32,0.05) 100%); }
+    .hero-inner { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; padding: 92px 48px; }
+    .hero-title { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.028em; font-size: 64px; line-height: 1.06; color: #CBD5E1; max-width: 680px; margin-bottom: 20px; }
+    .hero-title strong { font-weight: 600; color: #FFFFFF; }
+    .hero-lede { font-size: 18px; line-height: 1.5; color: #CBD5E1; max-width: 520px; margin-bottom: 30px; }
 
-    /* Big number band */
+    /* Big number band (Instrument Sans tabular numerals) */
     .big-band { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
-    .big-band .n { font-family: var(--font-display); font-weight: 300; font-size: 80px; letter-spacing: -.04em; line-height: 1; }
-    .big-band .l { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--color-text-muted); margin-top: 8px; }
+    .big-band .n { font-family: var(--font-numeral); font-weight: 600; font-size: 64px; letter-spacing: -0.03em; line-height: 1; color: var(--color-text); font-variant-numeric: tabular-nums; }
+    .big-band .l { font-family: var(--font-body); font-size: 14px; font-weight: 500; color: var(--color-text-muted); margin-top: 8px; }
 
-    /* Project grid */
+    /* Project grid (upright Instrument questions, no mono eyebrows, no italics) */
     .proj-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-    .proj-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 32px; transition: all 200ms var(--ease-standard); }
+    .proj-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 30px; transition: all 200ms var(--ease-standard); }
     .proj-card:hover { box-shadow: var(--shadow-md); border-color: var(--color-border-strong); }
-    .proj-q { font-family: var(--font-display); font-style: italic; font-weight: 300; font-size: 26px; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 18px; }
-    .proj-overview { color: var(--color-text-muted); font-size: 15px; margin-bottom: 18px; }
-    .proj-tag { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .14em; color: var(--color-primary); margin-bottom: 12px; }
-    .proj-link { font-size: 14px; color: var(--color-primary); font-weight: 500; }
+    .proj-meta { font-size: 12.5px; font-weight: 600; color: var(--color-text-muted); margin-bottom: 10px; }
+    .proj-q { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; color: var(--color-text); margin-bottom: 14px; }
+    .proj-overview { color: var(--color-text-secondary); font-size: 15px; margin-bottom: 18px; }
+    .proj-link { font-size: 14px; color: var(--color-secondary); font-weight: 600; }
+    .proj-link:hover { color: var(--color-primary); }
 
     /* Footer */
-    footer { background: var(--navy-700); color: #fff; padding: 64px 48px; }
+    footer { background: var(--navy-700); color: #F8FAFC; padding: 58px 48px; }
     footer .inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; }
-    footer .colophon { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: rgba(255,255,255,.55); margin-top: 32px; }
-    footer h6 { color: rgba(255,255,255,.5); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .14em; margin-bottom: 16px; font-weight: 500; }
-    footer a { color: rgba(255,255,255,.85); display:block; margin-bottom: 8px; font-size: 14px; }
+    footer .tagline { font-family: var(--font-display); font-weight: 600; font-size: 16px; color: #FFFFFF; margin-top: 24px; }
+    footer h6 { color: #CBD5E1; font-family: var(--font-display); font-size: 13px; font-weight: 600; margin-bottom: 14px; }
+    footer a { color: #E2E8F0; display:block; margin-bottom: 8px; font-size: 14px; }
   </style>
 </head>
 <body>
   <header class="lab-header">
-    <div class="lab-mark">
-      <svg width="32" height="32" viewBox="0 0 64 64"><path d="M18.9 37.88L14.1 30.32L11.39 31.77L15.03 39.96Z" fill="#94A3B8"/><path d="M28.54 44.68L38.36 39.2L37.53 37.28L26.8 40.64Z" fill="#94A3B8"/><path d="M42.89 40.25L52.79 51.72L54.3 50.43L44.47 38.89Z" fill="#94A3B8"/><path d="M43.27 33.55L47.87 19.5L44.48 18.57L41.26 33Z" fill="#F59065"/><circle cx="20.6" cy="45.7" r="8" fill="#1E2A44"/><circle cx="47.8" cy="13.1" r="6.4" fill="#C2410C"/><circle cx="10.2" cy="26.3" r="5.6" fill="#1E2A44"/><circle cx="41.3" cy="36.8" r="3.8" fill="#1E2A44"/><circle cx="55.8" cy="53.7" r="3.6" fill="#1E2A44"/></svg>
-      <div class="lab-wordmark">cook<b>lab</b></div>
-    </div>
+    <img src="../brand/cooklab-wordmark.svg" alt="Cook Lab" style="height:26px;display:block" />
     <nav class="lab-nav">
       <a href="#" class="active">Research</a>
       <a href="#">People</a>
@@ -63,43 +61,41 @@
     </nav>
   </header>
 
-  <section class="kit-section">
-    <div class="kit-eyebrow">DECODING GYNECOLOGIC DISEASE</div>
-    <div class="hero">
-      <div>
-        <div class="hero-title">Decode the biology<br><em>of disease.</em></div>
-        <div class="hero-lede">A research lab at the Ottawa Hospital Research Institute. We profile cells, map tissues, and design new approaches for prevention, detection, and treatment.</div>
-        <a class="btn btn-primary" href="#">Our research →</a>
-      </div>
-      <div style="aspect-ratio: 1; background: linear-gradient(135deg, #FDE2D1 0%, #C2410C 100%); border-radius: var(--radius-lg); display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-mono);font-size:11px;letter-spacing:.16em">UMAP / SPATIAL FIGURE</div>
+  <section class="hero-wrap">
+    <img class="hero-bg" src="../media/mosaic-hero.jpg" alt="" />
+    <div class="hero-scrim"></div>
+    <div class="hero-inner">
+      <div class="hero-title"><strong>Decode. Design. Deliver.</strong><br>Improving outcomes in gynecologic disease.</div>
+      <div class="hero-lede">A research lab at the Ottawa Hospital Research Institute and University of Ottawa. We map single cells and intact tissues to build smarter approaches for prevention, detection, and treatment.</div>
+      <a class="btn btn-primary" href="#">Explore our research &rarr;</a>
     </div>
   </section>
 
   <section class="kit-section">
-    <div class="kit-eyebrow">By the numbers</div>
+    <span class="kit-tag">Lab resource scale</span>
     <div class="big-band">
-      <div><div class="n">142</div><div class="l">PATIENTS</div></div>
-      <div><div class="n">1.4M</div><div class="l">CELLS PROFILED</div></div>
-      <div><div class="n">38</div><div class="l">VISIUM SLIDES</div></div>
-      <div><div class="n">12</div><div class="l">XENIUM SECTIONS</div></div>
+      <div><div class="n">148</div><div class="l">Patients profiled</div></div>
+      <div><div class="n">1.98M</div><div class="l">Single cells mapped</div></div>
+      <div><div class="n">38</div><div class="l">Visium spatial slides</div></div>
+      <div><div class="n">12</div><div class="l">Xenium whole sections</div></div>
     </div>
   </section>
 
   <section class="kit-section">
-    <div class="kit-eyebrow">RESEARCH</div>
-    <div class="kit-title">Active questions.</div>
+    <span class="kit-tag">Research</span>
+    <div class="kit-title">Active questions</div>
     <div class="proj-grid">
       <div class="proj-card">
-        <div class="proj-tag">OVARIAN CANCER · CIHR 2025–2030</div>
+        <div class="proj-meta">Ovarian cancer &middot; CIHR <span class="tnum">2025&ndash;2030</span></div>
         <div class="proj-q">Why does chemotherapy stop working?</div>
-        <div class="proj-overview">High-grade serous ovarian cancer responds to platinum chemotherapy — then relapses with disease that no longer responds. We're mapping the cell states that survive and tracking how they re-emerge.</div>
-        <a href="#" class="proj-link">Read more →</a>
+        <div class="proj-overview">High-grade serous ovarian cancer responds to platinum chemotherapy &mdash; then relapses with resistant disease. We map the cell states that survive treatment and track how they re-emerge in tissue.</div>
+        <a href="#" class="proj-link">Read more &rarr;</a>
       </div>
       <div class="proj-card">
-        <div class="proj-tag">ENDOMETRIOSIS · CRS 2024–2027</div>
+        <div class="proj-meta">Endometriosis &middot; CRS <span class="tnum">2024&ndash;2027</span></div>
         <div class="proj-q">Can we detect endometriosis earlier?</div>
-        <div class="proj-overview">Diagnosis takes 7–10 years on average. We're searching for molecular signatures in blood and tissue to shorten that delay to months.</div>
-        <a href="#" class="proj-link">Read more →</a>
+        <div class="proj-overview">Diagnosis takes <span class="tnum">7&ndash;10</span> years on average. We integrate spatial transcriptomics and molecular blood profiles to shorten that delay to months.</div>
+        <a href="#" class="proj-link">Read more &rarr;</a>
       </div>
     </div>
   </section>
@@ -107,9 +103,9 @@
   <footer>
     <div class="inner">
       <div>
-        <div style="font-family:var(--font-display);font-weight:300;letter-spacing:-.03em;font-size:28px;color:#fff;margin-bottom:16px">cook<b style="font-weight:600">lab</b></div>
-        <div style="color:rgba(255,255,255,.7);font-size:14px;max-width:360px">Ottawa Hospital Research Institute<br>University of Ottawa Faculty of Medicine</div>
-        <div class="colophon">DECODE · DESIGN · DELIVER</div>
+        <img src="../brand/cooklab-wordmark-dark.svg" alt="Cook Lab" style="height:24px;display:block;margin-bottom:14px" />
+        <div style="color:#CBD5E1;font-size:14px;max-width:360px">Ottawa Hospital Research Institute<br>University of Ottawa Faculty of Medicine</div>
+        <div class="tagline">Decode. Design. Deliver.</div>
       </div>
       <div>
         <h6>Lab</h6>
@@ -118,7 +114,7 @@
       <div>
         <h6>Contact</h6>
         <a href="mailto:dacook&#64;ohri&#46;ca">dacook&#64;ohri&#46;ca</a>
-        <a href="#">Bluesky</a><a href="#">GitHub</a>
+        <a href="#">Ottawa, ON &middot; cooklab.ca</a>
       </div>
     </div>
   </footer>

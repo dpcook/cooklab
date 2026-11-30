@@ -7,68 +7,75 @@ const questions = [
   {
     q: 'Why does chemotherapy stop working?',
     body:
-      "Most patients with high-grade serous ovarian cancer respond to first-line platinum chemotherapy — then relapse with disease that no longer responds. We're mapping the cell states that survive treatment and tracking how they re-emerge.",
-    cta: 'Treatment resistance',
-    href: '/research',
+      "Most patients with high-grade serous ovarian cancer respond to first-line platinum chemotherapy, then relapse with resistant disease. We map the malignant cell states that survive treatment and track how tumour architecture shapes their emergence.",
+    cta: 'Explore the study',
+    href: '/research/ovarian-cancer/malignant-states',
     // the tumour cells appear first: the SecA, intermediate and SecB states
     strip: 'resist',
   },
   {
     q: 'Can we make ovarian cancer respond to immunotherapy?',
     body:
-      "The ovarian tumour microenvironment is profoundly immunosuppressive, leaving checkpoint inhibitors and other immunotherapies largely ineffective. We're developing new therapeutics to reprogram the TME and unleash a durable anti-tumour response.",
-    cta: 'Novel immunotherapies',
-    href: '/research',
+      "The ovarian tumour microenvironment is profoundly immunosuppressive, leaving checkpoint inhibitors largely ineffective. We are developing strategies to reprogram the tumour microenvironment and unlock durable anti-tumour immunity.",
+    cta: 'Immune evasion',
+    href: '/research#ovarian-cancer',
     // the immune cells appear first
     strip: 'immune',
   },
   {
     q: 'How does endometriosis become cancer?',
     body:
-      "Women with endometriosis face 2–3× the risk of ovarian cancer. We're tracing the cellular transitions from benign lesion to malignant transformation — catching the process before it progresses.",
-    cta: 'Progression',
-    href: '/research',
+      "People with endometriosis face a 2–3× higher risk of ovarian cancer. We trace cellular transitions from benign lesions to malignant transformation to identify the earliest changes that mark progression.",
+    cta: 'Endometriosis research',
+    href: '/research#endometriosis',
     // endometriosis (EAOC-2, Xenium): the glandular epithelium appears first
     strip: 'endo',
   },
 ];
 
-// Mixed news feed — publications, funding, recruitment, talks, lab news.
-// `meta` and `href` are both optional. Order top-down = most recent first.
+// Mixed news feed: awards, publications, funding, recruitment, lab news.
+// Order top-down = most recent first.
 const latest = [
   {
+    tag: 'Award · 2026',
+    title: 'Dr. David Cook named Early-Career Researcher of the Year (Biomedical)',
+    meta: 'Faculty Member Awards of Excellence, Faculty of Medicine, University of Ottawa',
+    href: '/people',
+  },
+  {
     tag: 'Preprint · 2026',
-    title: 'Our new preprint on how tumour architecture shapes malignant phenotypes in HGSC is available online',
-    href: 'https://www.biorxiv.org/content/10.64898/2026.05.27.727977v1',
+    title: 'Tumour architecture shapes polarized malignant cell states in high-grade serous ovarian cancer',
+    meta: 'Nersesian*, Abou-Hamad*, Durocher et al. · Interactive overview',
+    href: '/research/ovarian-cancer/malignant-states',
   },
   {
     tag: 'New members · 2026',
-    title: 'Welcome Sara, Michelle, Katrina, and Elizabeth to the lab!',
+    title: 'Welcome Sara, Michelle, Katrina, and Elizabeth to the lab',
     href: '/people',
   },
   {
     tag: 'Publication · 2025',
-    title: 'New collaborative study published in Nature Biotechnology exploring best practices in spatial genomics',
-    meta: 'Plummer*, Dezem*, Cook*, Park* et al',
+    title: 'Standardized reproducibility benchmarks for imaging-based spatial transcriptomics in Nature Biotechnology',
+    meta: 'Plummer*, Dezem*, Cook*, Park* et al.',
     href: 'https://doi.org/10.1038/s41587-025-02811-9',
   },
   {
     tag: 'Funding · 2025',
-    title: 'CIHR Project Grant awarded — targeting malignant cell states in ovarian cancer',
+    title: 'CIHR Project Grant awarded to target malignant cell states in ovarian cancer',
     meta: '2025–2030 · $1.03M',
-    href: '/research',
+    href: '/research#ovarian-cancer',
   },
   {
     tag: 'Funding · 2025',
     title: 'Cook Lab joins $6.5M CCS Breakthrough Team Grant on ovarian cancer dormancy',
     meta: 'Co-PI with Dr. Francis Rodier (CRCHUM) · 2025–2030',
-    href: '/research',
+    href: '/research#ovarian-cancer',
   },
   {
     tag: 'Funding · 2025',
-    title: 'CIHR Project Grant awarded — racial and ethnic disparities in endometriosis',
-    meta: 'with Dr. Sony Singh and Benjamin Tsang · 2025–2030 · $1.05M',
-    href: '/research',
+    title: 'CIHR Project Grant awarded to study racial and ethnic disparities in endometriosis',
+    meta: 'With Dr. Sony Singh and Dr. Benjamin Tsang · 2025–2030 · $1.05M',
+    href: '/research#endometriosis',
   },
 ];
 
@@ -76,7 +83,7 @@ const isExternal = (href: string) => href.startsWith('http');
 ---
 
 <BaseLayout title="Cook Lab — Decoding Gynecologic Disease" dark overlayHeader>
-  <!-- Hero: the tagline over a tumour section in glass tiles, which fades into the ground on the left -->
+  <!-- Hero: the tagline over a tumour section in glass tiles, fading into the dark ground on the left -->
   <section class="home-hero relative overflow-hidden">
     <img
       src="/mosaic/home-hero.webp"
@@ -104,18 +111,18 @@ const isExternal = (href: string) => href.startsWith('http');
 
   <!-- Questions -->
   <section>
-    <div class="wrap pt-10 pb-16 md:pt-14 md:pb-24">
+    <div class="wrap pt-10 pb-14 md:pt-12 md:pb-16">
       <div class="flex flex-wrap items-baseline justify-between gap-4">
         <h2 class="section-title text-white">Questions we're asking</h2>
         <a href="/research" class="arrow-link">See all our research <span aria-hidden="true">→</span></a>
       </div>
-      <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-12">
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-10">
         {questions.map((q) => (
           <a href={q.href} class="q-card group flex flex-col">
             <QuestionTiles name={q.strip} />
-            <p class="question mt-6 mb-0 text-[24px] text-white group-hover:text-rust-400 transition-colors">{q.q}</p>
-            <p class="mt-4 mb-0 flex-1 text-[15px] text-on-dark-muted">{q.body}</p>
-            <span class="mt-5 inline-flex items-center gap-1.5 text-[15px] font-medium text-on-dark group-hover:underline underline-offset-3">{q.cta} <span aria-hidden="true">→</span></span>
+            <h3 class="question mt-5 mb-0 text-white group-hover:text-rust-400">{q.q}</h3>
+            <p class="mt-2.5 mb-0 flex-1 text-[16px] leading-[1.6] text-on-dark-muted">{q.body}</p>
+            <span class="mt-4 inline-flex items-center gap-1.5 text-[14px] font-medium text-on-dark group-hover:text-rust-200 group-hover:underline underline-offset-3">{q.cta} <span aria-hidden="true">→</span></span>
           </a>
         ))}
       </div>
@@ -123,26 +130,29 @@ const isExternal = (href: string) => href.startsWith('http');
   </section>
 
   <!-- Latest -->
-  <section class="border-t border-white/8">
-    <div class="wrap py-16 md:py-20">
-      <h2 class="section-title text-white">Latest</h2>
-      <ul class="mt-8 m-0 p-0 list-none border-t border-white/12">
+  <section class="border-t border-white/10">
+    <div class="wrap py-12 md:py-16">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 class="section-title text-white">Latest</h2>
+        <a href="/publications" class="arrow-link">All publications <span aria-hidden="true">→</span></a>
+      </div>
+      <ul class="mt-8 m-0 p-0 list-none border-t border-white/15">
         {latest.map((item) => (
-          <li class="border-b border-white/8">
+          <li class="border-b border-white/10">
             <a
               href={item.href}
               target={isExternal(item.href) ? '_blank' : undefined}
               rel={isExternal(item.href) ? 'noopener noreferrer' : undefined}
-              class="group grid gap-x-8 gap-y-1 py-5 items-baseline grid-cols-[1fr_auto] md:grid-cols-[11rem_1fr_auto]"
+              class="latest-row group grid gap-x-8 gap-y-1 py-5 items-baseline grid-cols-[1fr_auto] md:grid-cols-[11rem_1fr_auto]"
             >
-              <span class="col-span-2 md:col-span-1 text-[14px] font-medium text-on-dark-muted">{item.tag}</span>
+              <span class="col-span-2 md:col-span-1 text-[14px] font-medium text-on-dark-muted tnum">{item.tag}</span>
               <span>
-                <span class="block font-display text-[19px] text-navy-100 group-hover:text-rust-400 transition-colors" style="font-weight: 500; letter-spacing: -0.015em; line-height: 1.3;">
+                <span class="block font-display text-[16px] font-semibold text-on-dark group-hover:text-rust-400 leading-snug" style="letter-spacing: -0.012em;">
                   {item.title}
                 </span>
                 {item.meta && <span class="block meta mt-1">{item.meta}</span>}
               </span>
-              <span class="text-navy-400 group-hover:text-white transition-colors" aria-hidden="true">→</span>
+              <span class="text-on-dark-muted group-hover:text-white" aria-hidden="true">→</span>
             </a>
           </li>
         ))}
@@ -158,13 +168,12 @@ const isExternal = (href: string) => href.startsWith('http');
     height: min(100svh, 56.25vw, 880px);
     min-height: 640px;
   }
-  /* Darken the left, where the text sits, the strip under the header, and the foot of the
-     hero so it runs into the section below */
+  /* Darken the left where the text sits, the strip under the header, and the foot of the hero */
   .hero-scrim {
     background:
-      linear-gradient(0deg, var(--color-ground) 0%, rgb(10 17 32 / 0) 16%),
-      linear-gradient(180deg, rgb(10 17 32 / 0.85) 0%, rgb(10 17 32 / 0.45) 9%, rgb(10 17 32 / 0) 20%),
-      linear-gradient(90deg, rgb(10 17 32 / 0.92) 0%, rgb(10 17 32 / 0.78) 30%, rgb(10 17 32 / 0.3) 44%, rgb(10 17 32 / 0) 56%);
+      linear-gradient(0deg, var(--color-ground) 0%, rgb(3 5 14 / 0.85) 8%, rgb(3 5 14 / 0) 26%),
+      linear-gradient(180deg, rgb(3 5 14 / 0.9) 0%, rgb(3 5 14 / 0.5) 10%, rgb(3 5 14 / 0) 22%),
+      linear-gradient(90deg, rgb(3 5 14 / 0.96) 0%, rgb(3 5 14 / 0.84) 30%, rgb(3 5 14 / 0.36) 46%, rgb(3 5 14 / 0) 60%);
   }
   .hero-inner {
     height: 100%;
@@ -182,19 +191,23 @@ const isExternal = (href: string) => href.startsWith('http');
     letter-spacing: -0.035em;
   }
   .mission {
-    max-width: 350px;
+    max-width: 380px;
     font-family: var(--font-display);
-    font-weight: 300;
-    font-size: clamp(20px, 1.9vw, 26px);
-    line-height: 1.3;
+    font-weight: 400;
+    font-size: clamp(19px, 1.8vw, 24px);
+    line-height: 1.35;
     letter-spacing: -0.015em;
-    color: var(--color-navy-200);
+    color: var(--color-on-dark-secondary);
+  }
+  .q-card .question,
+  .latest-row span {
+    transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   @media (max-width: 767px) {
     .hero-scrim {
       background:
-        linear-gradient(0deg, var(--color-ground) 0%, rgb(10 17 32 / 0) 18%),
-        linear-gradient(180deg, rgb(10 17 32 / 0.9) 0%, rgb(10 17 32 / 0.72) 55%, rgb(10 17 32 / 0.35) 100%);
+        linear-gradient(0deg, var(--color-ground) 0%, rgb(3 5 14 / 0.85) 10%, rgb(3 5 14 / 0) 26%),
+        linear-gradient(180deg, rgb(3 5 14 / 0.94) 0%, rgb(3 5 14 / 0.76) 55%, rgb(3 5 14 / 0.4) 100%);
     }
   }
 </style>

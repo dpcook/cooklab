@@ -8,7 +8,7 @@ const { dark = false } = Astro.props;
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class:list={['border-t', dark ? 'bg-ground border-white/8 text-on-dark' : 'bg-surface-200 border-navy-700/10 text-navy-700']}>
+<footer class:list={['border-t', dark ? 'bg-ground border-white/10 text-on-dark' : 'bg-surface-200 border-surface-400 text-navy-700']}>
   <div class="wrap py-10 grid gap-6 md:gap-12 items-start grid-cols-1 md:grid-cols-[1fr_1.2fr_auto]">
     <TaglineMark size={16} markSize={44} dark={dark} animate />
 
@@ -17,9 +17,9 @@ const currentYear = new Date().getFullYear();
     </p>
 
     <div class="meta md:text-right">
-      <a href="mailto:dacook@ohri.ca" class:list={[dark ? 'text-on-dark hover:text-rust-200' : 'text-navy-700 hover:text-rust-500']}>dacook@ohri.ca</a><br />
-      501 Smyth Road, Ottawa<br />
-      © {currentYear} Cook Lab
+      <a href="mailto:dacook@ohri.ca" class:list={['font-medium', dark ? 'text-on-dark hover:text-rust-200' : 'text-navy-700 hover:text-rust-500']}>dacook@ohri.ca</a><br />
+      501 Smyth Road, Box 926 · Ottawa, ON K1H 8L6<br />
+      <span class="tnum">© {currentYear}</span> Cook Lab
     </div>
   </div>
 </footer>

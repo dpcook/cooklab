@@ -2,8 +2,21 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 
-// Lab members — active first, then incoming.
-const members = [
+type Member = {
+  name: string;
+  role: string;
+  note?: string;
+  photo?: boolean;
+};
+
+type Alumni = {
+  name: string;
+  role: string;
+  current: string;
+  year: number;
+};
+
+const members: Member[] = [
   // Research Associate
   { name: 'John Abou-Hamad, PhD', role: 'Research Associate', photo: true },
   // Postdoctoral Fellows
@@ -12,20 +25,20 @@ const members = [
   { name: 'Emma Gerber, PhD', role: 'Postdoctoral Fellow', photo: true },
   // PhD
   { name: 'Emma Durocher', role: 'PhD (Cellular and Molecular Medicine)', photo: true },
-  { name: "Colin O'Dwyer", role: 'PhD (Microbiology and Immunology)', note: 'co-supervised w/ Dr. Michele Ardolino', photo: true },
+  { name: "Colin O'Dwyer", role: 'PhD (Microbiology and Immunology)', note: 'co-supervised with Dr. Michele Ardolino', photo: true },
   { name: 'Hugh Deng', role: 'PhD (Cellular and Molecular Medicine)', photo: true },
   // MSc
   { name: 'Athena Southworth', role: 'MSc (Cellular and Molecular Medicine)', photo: true },
   // Undergraduate
   { name: 'Katrina Verey', role: 'Undergraduate (TMM-PhD)', photo: true },
-  { name: 'Michelle Sukadil', role: 'Undergraduate (Biomedical Sciences)', photo: true },
-  { name: 'Sara Popovic', role: 'Undergraduate (Computing, Queen’s University)', photo: true },
+  { name: 'Michelle Sukadil', role: 'Undergraduate Honours (Biomedical Sciences)', photo: true },
+  { name: 'Sara Popovic', role: "Undergraduate (Computing, Queen's University)", photo: true },
 ];
 
-const alumni = [
-  { name: 'Bhavya Joshi', role: 'Undergraduate (TMM)', current: 'TBD', year: 2026 },
-  { name: 'Judy Sobh', role: 'MSc (Cellular and Molecular Medicine)', current: 'TBD', year: 2026 },
-  { name: 'Kiyana Rahimian', role: 'TMM Rotation Student', current: 'TBD', year: 2026 },
+const alumni: Alumni[] = [
+  { name: 'Bhavya Joshi', role: 'Undergraduate Honours (TMM)', current: 'Industry', year: 2026 },
+  { name: 'Judy Sobh', role: 'MSc (Cellular and Molecular Medicine)', current: 'Scientific writing', year: 2026 },
+  { name: 'Kiyana Rahimian', role: 'TMM Rotation Student', current: 'Undergraduate (uOttawa)', year: 2026 },
 ];
 
 const slugify = (name: string) =>
@@ -49,43 +62,57 @@ const piLinks = [
 ];
 ---
 
-<BaseLayout title="People — Cook Lab">
-  <PageHeader title="People" cloud="/mosaic/header-people">
+<BaseLayout title="People — Cook Lab" darkHeader overlayHeader>
+  <PageHeader
+    title="People"
+    image="/mosaic/header-dark-people.webp"
+    position="right center"
+  >
     We value <em>curiosity</em>, <em>care</em>, and <em>drive</em> to address the most impactful
     challenges in gynecologic disease.
     <Fragment slot="sub">
-      We're always looking for talented people. <a href="/join">Join the lab →</a>
+      We're always looking for talented people. <a href="/join" class="whitespace-nowrap">Join the lab →</a>
     </Fragment>
   </PageHeader>
 
   <!-- PI -->
-  <section class="bg-surface-200 border-t border-navy-700/10">
-    <div class="wrap py-14 md:py-20 grid gap-8 md:gap-14 items-start grid-cols-1 md:grid-cols-[minmax(0,340px)_1fr]">
+  <section class="bg-surface-200 border-t border-surface-400">
+    <div class="wrap py-14 md:py-20 grid gap-8 md:gap-14 items-start grid-cols-1 md:grid-cols-[minmax(0,320px)_1fr]">
       <img
         src="/people/david-cook.jpeg"
         alt="David P. Cook"
         width="1200"
         height="1200"
-        class="block w-full max-w-[340px] rounded-2xl"
+        class="block w-full max-w-[320px] rounded-2xl"
         style="aspect-ratio: 1 / 1; object-fit: cover;"
       />
-      <div class="min-w-0 md:pt-2">
+      <div class="min-w-0 md:pt-1">
         <h2 class="section-title">David P. Cook, PhD</h2>
         <p class="mt-2 mb-0 text-[16px] text-rust-500 font-medium">Principal Investigator</p>
-        <p class="mt-5 mb-0 text-[15px] text-navy-700/70 leading-relaxed">
-          <span class="font-semibold text-navy-700">Scientist</span> — Cancer Research Program, Ottawa Hospital Research Institute<br />
-          <span class="font-semibold text-navy-700">Assistant Professor</span> — Dept. of Cellular &amp; Molecular Medicine, University of Ottawa
+        <p class="mt-5 mb-0 text-[14px] text-navy-500 leading-relaxed">
+          <span class="font-semibold text-navy-700">Scientist</span>, Cancer Research Program · Ottawa Hospital Research Institute<br />
+          <span class="font-semibold text-navy-700">Assistant Professor</span>, Dept. of Cellular &amp; Molecular Medicine · University of Ottawa
         </p>
-        <p class="mt-5 mb-0 text-[16px] text-navy-700/80 leading-[1.7] max-w-2xl">
-          David's research focuses on cellular plasticity in gynecologic disease. He studies how
-          cells and tissues remodel during disease and therapy. He trained in ovarian cancer with
-          Barbara Vanderhyden at the University of Ottawa and in spatial genomics with Jeff Wrana
-          at the Lunenfeld-Tanenbaum Research Institute (Toronto, ON), with work supported by a CIHR Banting
-          Postdoctoral Fellowship and recognized by a John Charles Polanyi Prize.
+        <p class="mt-5 mb-0 body-copy">
+          David's research focuses on cellular plasticity in gynecologic disease, studying how cells
+          and tissues remodel during disease progression and therapy. He trained in ovarian cancer
+          with Barbara Vanderhyden at the University of Ottawa and in spatial genomics with Jeff Wrana
+          at the Lunenfeld-Tanenbaum Research Institute in Toronto. His work has been supported by a
+          CIHR Banting Postdoctoral Fellowship and recognized with a John Charles Polanyi Prize and
+          the University of Ottawa Faculty of Medicine Early-Career Researcher of the Year award.
         </p>
         <ul class="mt-7 m-0 p-0 list-none flex flex-wrap gap-x-6 gap-y-2">
           {piLinks.map((l) => (
-            <li><a href={l.href} class="arrow-link">{l.label} <span aria-hidden="true">→</span></a></li>
+            <li>
+              <a
+                href={l.href}
+                target={l.href.startsWith('http') ? '_blank' : undefined}
+                rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                class="arrow-link"
+              >
+                {l.label} <span aria-hidden="true">→</span>
+              </a>
+            </li>
           ))}
         </ul>
       </div>
@@ -93,7 +120,7 @@ const piLinks = [
   </section>
 
   <!-- Lab members -->
-  <section class="border-t border-navy-700/10">
+  <section class="border-t border-surface-400">
     <div class="wrap py-16 md:py-24">
       <h2 class="section-title">Lab members</h2>
       <ul class="mt-10 m-0 p-0 list-none grid grid-cols-2 lg:grid-cols-3 gap-x-6 md:gap-x-8 gap-y-10">
@@ -110,17 +137,15 @@ const piLinks = [
                 style="aspect-ratio: 1 / 1; object-fit: cover;"
               />
             ) : (
-              <div class="w-full rounded-xl bg-navy-400 flex items-center justify-center" style="aspect-ratio: 1 / 1;" aria-hidden="true">
-                <span class="font-display text-white" style="font-weight: 300; letter-spacing: -0.035em; font-size: clamp(36px, 6vw, 56px); line-height: 1;">
+              <div class="w-full rounded-xl bg-navy-500 flex items-center justify-center" style="aspect-ratio: 1 / 1;" aria-hidden="true">
+                <span class="font-display text-white font-semibold" style="letter-spacing: -0.03em; font-size: clamp(32px, 5vw, 48px); line-height: 1;">
                   {initials(m.name)}
                 </span>
               </div>
             )}
-            <p class="mt-4 mb-0 text-[16px] font-semibold text-navy-700" style="letter-spacing: -0.01em;">{m.name}</p>
-            <p class="mt-1 mb-0 text-[14px] text-navy-700/65 leading-snug">
-              {m.role}{m.incoming && <span class="text-rust-500"> · Incoming</span>}
-            </p>
-            {m.note && <p class="mt-0.5 mb-0 meta leading-snug">{m.note}</p>}
+            <p class="item-title mt-4 mb-0">{m.name}</p>
+            <p class="mt-1 mb-0 meta">{m.role}</p>
+            {m.note && <p class="mt-0.5 mb-0 meta">{m.note}</p>}
           </li>
         ))}
       </ul>
@@ -128,16 +153,16 @@ const piLinks = [
   </section>
 
   <!-- Alumni -->
-  <section class="bg-surface-200 border-t border-navy-700/10">
+  <section class="bg-surface-200 border-t border-surface-400">
     <div class="wrap py-16 md:py-20 grid gap-8 md:gap-12 grid-cols-1 md:grid-cols-[1fr_2.6fr]">
       <h2 class="section-title">Alumni</h2>
       <ul class="m-0 p-0 list-none">
         {alumni.map((a, i) => (
-          <li class:list={['py-4 grid gap-1 md:gap-6 items-baseline grid-cols-1 md:grid-cols-[1.2fr_1.6fr_0.8fr_auto]', i > 0 && 'border-t border-navy-700/10']}>
-            <span class="text-[16px] font-semibold text-navy-700">{a.name}</span>
-            <span class="text-[14px] text-navy-700/65">{a.role}</span>
-            <span class="text-[14px] text-navy-700/65">→ {a.current}</span>
-            <span class="meta tabular-nums md:text-right">{a.year}</span>
+          <li class:list={['py-4 grid gap-1 md:gap-6 items-baseline grid-cols-1 md:grid-cols-[1.1fr_1.5fr_1.1fr_auto]', i > 0 && 'border-t border-surface-400']}>
+            <span class="item-title">{a.name}</span>
+            <span class="meta">{a.role}</span>
+            <span class="meta text-navy-600">{a.current}</span>
+            <span class="meta tnum md:text-right">{a.year}</span>
           </li>
         ))}
       </ul>
