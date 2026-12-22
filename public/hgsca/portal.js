@@ -1,5 +1,6 @@
 /* HGSCA explorer. One script, no dependencies. Data, in data/ beside this script: portal.json, genes.json, genes.bin (one fixed-size
-   record per gene, read with an HTTP Range request where the host supports it), sky.json + sky.bin (embedding sample). */
+   record per gene, read with an HTTP Range request where the host supports it), sky.json + sky.bin (embedding sample), epi.json +
+   epi.bin (sample of malignant cells with the score of each program, read when the list of programs is drawn). */
 (() => {
   'use strict';
   const SCRIPT = document.currentScript, BASE = SCRIPT && SCRIPT.src ? new URL('.', SCRIPT.src).href : '';
@@ -36,6 +37,12 @@
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   const hex = (c) => '#' + c.map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
+  function heatRamp() {                                           // 0..1 -> colour of the sequential scale, in the current theme
+    const dim = rgb(css('--dim')), c1 = rgb(css('--heat-1')), c2 = rgb(css('--heat-2'));
+    return (e) => (e < 0.55 ? mix(dim, c1, e / 0.55) : mix(c1, c2, (e - 0.55) / 0.45));
+  }
+  const rampStops = (ramp) => [0, 0.275, 0.55, 0.775, 1].map((e) => hex(ramp(e))).join(', ');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
   function niceStep(max, n = 4) {
     const raw = max / n, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p;
     return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
@@ -195,6 +202,7 @@
   async function route(keep) {
     const id = ++routeId, r = parseHash(), y = scrollY, restore = track(r, keep);
     skyJobs.length = 0;
+    epiJobs.length = 0;
     tipHide();
     const view = el('div');
     try {
@@ -328,6 +336,7 @@
       skyDraw(job.base, job.cols, null);
       skyLabels(job);
     }
+    epiJobs.forEach(epiPaint);
   }
   const skyCell = (i) => (sky.y[i] * GRID >> 16) * GRID + (sky.x[i] * GRID >> 16);
   /* The group under the pointer: the group with the most points in the grid cell there, or in the nearest occupied cell within three. */
@@ -440,6 +449,101 @@
   const lineageTip = (name) => { const L = P.lineages[linIdx[name]]; return `<b>${L.long}</b><span class="num">${nf(L.n_cells)}</span> cells · ${cellTypes(P.types.filter((t) => t.lineage === name).length)}`; };
   const typeTip = (name) => { const t = typeByName[name]; return `<b>${short(name)}</b><span class="num">${nf(t.n_cells)}</span> cells from <span class="num">${t.n_patients}</span> patients`; };
 
+  // ------------------------------------------------------------------ malignant cells by program (epithelial embedding)
+  /* A sample of malignant cells on the epithelial embedding, on one canvas. A view is the mean colour of the cells in each occupied
+     pixel: the dominant program of each cell, or the score of one program. A change of view is blended from what is on screen. */
+  let epiData = null;
+  const epiJobs = [];
+  function loadEpi() {
+    if (!epiData) {
+      epiData = (async () => {
+        const E = INL ? INL.epi : await (await fetch(dataURL('epi.json'))).json();
+        const b = INL ? bytes(INL.epiBin) : new Uint8Array(await (await fetch(dataURL('epi.bin'))).arrayBuffer()), n = E.n;
+        return Object.assign(E, { x: new Uint16Array(b.buffer, 0, n), y: new Uint16Array(b.buffer, 2 * n, n), top: b.subarray(4 * n, 5 * n),
+          act: E.programs.map((k, j) => b.subarray((5 + j) * n, (6 + j) * n)) });
+      })();
+    }
+    return epiData;
+  }
+  function epiPanel() {
+    const canvas = el('canvas', { role: 'img', 'aria-label': 'Malignant cells on the epithelial UMAP' }), box = el('div', { class: 'hx-epi' }, canvas);
+    const title = el('p', { class: 'hx-kind hx-epi-title' }), max = el('span', { class: 'num' }), ramp = heatRamp();
+    const legend = el('div', { class: 'hx-epi-key' },
+      el('div', { class: 'hx-legend' }, el('span', {}, mark(12, el('circle', { cx: 6, cy: 6, r: 5, fill: 'var(--dim)' })), 'no dominant program')),
+      el('div', { class: 'hx-scale' }, el('span', { class: 'num', text: '≤ 0' }), el('i', { style: `background:linear-gradient(90deg, ${rampStops(ramp)})` }), max, 'program score'));
+    const job = { box, canvas, title, max, legend, ramp, shown: null, raf: 0 };
+    epiJobs.push(job);
+    epiLabel(job);
+    loadEpi().then((E) => { job.E = E; box.style.aspectRatio = String(E.aspect); if (canvas.isConnected) epiPaint(job); }, (e) => console.error(e));
+    return { node: el('div', {}, title, box, legend), show: (key) => epiShow(job, key) };
+  }
+  function epiLabel(job) {
+    const p = job.shown == null ? null : P.programs.find((x) => x.key === job.shown);
+    job.title.textContent = p ? `Score of ${progName(p)}` : 'Dominant program of each malignant cell';
+    job.legend.classList.toggle('is-score', !!p);
+    if (p && job.E) job.max.textContent = `≥ ${f2(job.E.scale_max[job.E.programs.indexOf(p.key)])}`;
+  }
+  function epiPaint(job) {                                        // size the canvas, place the cells on its pixels, draw the current view
+    const E = job.E, cw = job.box.clientWidth, ch = job.box.clientHeight;
+    if (!E || !cw) return;
+    cancelAnimationFrame(job.raf);
+    const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(cw * dpr), H = Math.round(ch * dpr), s = dpr >= 1.5 ? 3 : 2;      // a cell covers s x s pixels
+    job.canvas.width = W; job.canvas.height = H;
+    const pix = new Uint32Array(E.n), cnt = new Uint16Array(W * H);
+    for (let i = 0; i < E.n; i++) {
+      pix[i] = Math.min(H - s, (E.y[i] / 65535) * H | 0) * W + Math.min(W - s, (E.x[i] / 65535) * W | 0);
+      for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) cnt[pix[i] + dy * W + dx]++;
+    }
+    let m = 0;
+    for (let q = 0; q < W * H; q++) if (cnt[q]) m++;
+    const occ = new Uint32Array(m), img = job.canvas.getContext('2d').createImageData(W, H);
+    for (let q = 0, k = 0; q < W * H; q++) if (cnt[q]) { occ[k++] = q; img.data[q * 4 + 3] = (1 - Math.exp(-0.8 * cnt[q])) * 255; }
+    Object.assign(job, { W, s, pix, cnt, occ, img, views: new Map() });
+    job.cur = epiView(job, job.shown).slice();
+    epiLabel(job);
+    epiBlit(job);
+  }
+  function epiView(job, key) {                                    // mean colour of the cells in each occupied pixel, three bytes per pixel
+    if (job.views.has(key)) return job.views.get(key);
+    const { E, W, s, pix, cnt, occ } = job, acc = new Float32Array(cnt.length * 3);
+    let code = E.top, lut;
+    if (key == null) {
+      lut = new Array(256).fill(rgb(css('--dim')));               // 255: no dominant program
+      P.programs.forEach((p) => { const j = E.programs.indexOf(p.key); if (j >= 0) lut[j] = rgb(progColour(p)); });
+    } else {
+      code = E.act[E.programs.indexOf(key)];
+      lut = Array.from({ length: 256 }, (_, v) => job.ramp(v / 255));
+    }
+    for (let i = 0; i < E.n; i++) {
+      const c = lut[code[i]];
+      for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) { const o = (pix[i] + dy * W + dx) * 3; acc[o] += c[0]; acc[o + 1] += c[1]; acc[o + 2] += c[2]; }
+    }
+    const out = new Uint8Array(occ.length * 3);
+    for (let k = 0; k < occ.length; k++) { const q = occ[k], f = 255 / cnt[q]; out[3 * k] = acc[3 * q] * f; out[3 * k + 1] = acc[3 * q + 1] * f; out[3 * k + 2] = acc[3 * q + 2] * f; }
+    job.views.set(key, out);
+    return out;
+  }
+  function epiBlit(job) {
+    const d = job.img.data, { occ, cur } = job;
+    for (let k = 0; k < occ.length; k++) { const o = occ[k] * 4; d[o] = cur[3 * k]; d[o + 1] = cur[3 * k + 1]; d[o + 2] = cur[3 * k + 2]; }
+    job.canvas.getContext('2d').putImageData(job.img, 0, 0);
+  }
+  function epiShow(job, key) {                                    // key of a program, or null for the dominant program of each cell
+    if (job.shown === key) return;
+    job.shown = key;
+    epiLabel(job);
+    if (!job.cur) return;                                         // not drawn yet: epiPaint draws this view
+    const to = epiView(job, key), cur = job.cur, from = cur.slice(), t0 = performance.now(), dur = still.matches ? 0 : 380;
+    cancelAnimationFrame(job.raf);
+    const step = (now) => {
+      const t = dur ? Math.min(1, Math.max(0, (now - t0) / dur)) : 1, e = 1 - (1 - t) ** 3;
+      for (let i = 0; i < cur.length; i++) cur[i] = from[i] + (to[i] - from[i]) * e;
+      epiBlit(job);
+      if (t < 1) job.raf = requestAnimationFrame(step);
+    };
+    job.raf = requestAnimationFrame(step);
+  }
+
   // ------------------------------------------------------------------ overview: every cell type and every program
   const SITE = { adnexa: ['Ad', 'Adnexa', 'the adnexa'], omentum: ['Om', 'Omentum', 'the omentum'], ascites: ['As', 'Ascites', 'ascites'], peritoneum: ['Pe', 'Peritoneum', 'the peritoneum'] };
   const ratio = (enr) => { const x = 2 ** enr; return `${x >= 10 ? Math.round(x) : x >= 1 ? x.toFixed(1) : x.toFixed(2)}×`; };
@@ -541,25 +645,26 @@
   }
 
   function programBrowser() {
+    const epi = epiPanel();
     const row = (p) => {
-      
-      
-      return el('tr', { class: 'row', onclick: () => go('program', p.key) },
+      const tr = el('tr', { class: 'row', onclick: () => go('program', p.key) },
         el('td', {}, dotSpan(progColour(p)), el('span', { class: 'num key', text: p.key }), p.name),
         el('td', {}, geneList(p.top)),
         el('td', { class: 'r num', text: p.n_patients }), el('td', { class: 'r num', text: p.n_studies }),
-        el('td', { class: 'r num', text: p.pct_dominant == null ? '–' : `${f1(p.pct_dominant)}%` }),
-        el('td', { text: p.published }), el('td', { class: 'r num', text: f2(p.published_r) }));
+        el('td', { class: 'r num', text: p.pct_dominant == null ? '–' : `${f1(p.pct_dominant)}%` }));
+      tr.addEventListener('pointerenter', () => epi.show(p.key));   // the embedding shows the score of the program under the pointer
+      tr.addEventListener('pointerleave', () => epi.show(null));
+      return tr;
     };
-    const group = (label, role) => [el('tr', { class: 'lin' }, el('th', { colspan: 7 }, el('span', { class: 'name', text: label }))), P.programs.filter((p) => p.role === role).map(row)];
+    const group = (label, role) => [el('tr', { class: 'lin' }, el('th', { colspan: 5 }, el('span', { class: 'name', text: label }))), P.programs.filter((p) => p.role === role).map(row)];
     const table = el('table', { class: 'hx-table hx-browse' },
       el('tr', {}, el('th', { text: 'Program' }), el('th', { text: 'Top genes' }), el('th', { class: 'r', text: 'Patients', title: 'Patients in which the program was recovered' }), el('th', { class: 'r', text: 'Studies', title: 'Studies in which the program was recovered' }),
-        el('th', { class: 'r', text: 'Malignant cells', title: 'Share of malignant cells in which it is the dominant biological program' }), el('th', { text: 'Closest published program' }), el('th', { class: 'r' }, el('i', { text: 'r' }))),
+        el('th', { class: 'r is-wrap', text: 'Malignant cells', title: 'Share of malignant cells in which it is the dominant biological program' })),
       group('Biological programs', 'biological'), group('Covariates: cell cycle and stress', 'covariate'));
     const name = 'Pathway and regulator activity by program';
     return el('section', { class: 'hx-panel', id: 'browse-programs' },
       el('h2', { text: 'Malignant-cell programs' }),
-      el('div', { class: 'body' }, el('div', { class: 'hx-scroll' }, table)),
+      el('div', { class: 'body hx-prog-cols' }, epi.node, el('div', { class: 'hx-scroll' }, table)),
       el('h3', { class: 'hx-h3', text: name }),
       el('div', { class: 'body' }, activityHeat(null, name)));
   }
@@ -612,8 +717,7 @@
     // UMAP coloured by the mean of each group, and the groups with the highest mean
     const vmax = ranked.length ? ranked[0].mean : 0, unit = LEVEL_LABEL[level].toLowerCase(), value = {};
     names.forEach((n, k) => { value[n] = { mean: v.mean[k], pct: v.pct[k] }; });
-    const dim = rgb(css('--dim')), c1 = rgb(css('--heat-1')), c2 = rgb(css('--heat-2'));
-    const ramp = (e) => (e < 0.55 ? mix(dim, c1, e / 0.55) : mix(c1, c2, (e - 0.55) / 0.45));
+    const dim = rgb(css('--dim')), ramp = heatRamp();
     const nameOf = (t) => (level === 'L1' ? P.lineages[t.lineage].name : t.name);
     const top = level === 'L1' ? [] : ranked.filter((d) => d.mean > 0.25 * vmax).slice(0, 3);
     const skyBox = skyPanel({
@@ -631,7 +735,7 @@
         el('td', { class: 'r num', text: `${f1(d.pct)}%` })), skyBox, d.n)));
     view.append(panel(`UMAP coloured by the mean expression of each ${unit}`, null,
       el('div', { class: 'hx-cols wide-right' },
-        el('div', {}, skyBox, el('div', { class: 'hx-scale' }, el('span', { class: 'num', text: '0' }), el('i', { style: `background:linear-gradient(90deg, ${[0, 0.275, 0.55, 0.775, 1].map((e) => hex(ramp(e))).join(', ')})` }),
+        el('div', {}, skyBox, el('div', { class: 'hx-scale' }, el('span', { class: 'num', text: '0' }), el('i', { style: `background:linear-gradient(90deg, ${rampStops(ramp)})` }),
           el('span', { class: 'num', text: f2(vmax) }), `mean of the ${unit}, log1p(CP10K)`)),
         el('div', {}, table))));
 
