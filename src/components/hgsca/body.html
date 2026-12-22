@@ -1,0 +1,41 @@
+<div class="hx">
+
+  <div class="hx-bar" data-theme="dark">
+    <div class="hx-wrap hx-bar-in">
+      <a class="hx-crumb" href="#">HGSCA<span> explorer</span></a>
+      <nav class="hx-nav" aria-label="Explorer">
+        <a href="#browse=types">Cell types</a>
+        <a href="#browse=programs">Programs</a>
+      </nav>
+      <button type="button" id="btn-back" class="hx-btn" hidden><span aria-hidden="true">←</span> Back</button>
+      <div class="hx-search" id="search">
+        <label class="hx-sr" for="q">Gene, cell type or program</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg>
+        <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Search a gene, cell type or program"
+          role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+        <div id="suggest" class="hx-suggest" role="listbox" hidden></div>
+      </div>
+      <div class="hx-tools">
+        <button type="button" id="btn-export" class="hx-btn" aria-haspopup="true" aria-expanded="false">Export</button>
+        <div id="menu-export" class="hx-menu" hidden>
+          <button type="button" data-act="pdf">PDF report</button>
+          <button type="button" data-act="png">PNG image</button>
+          <button type="button" data-act="link">Copy link</button>
+        </div>
+        <button type="button" id="btn-theme" class="hx-btn hx-icon" aria-label="Switch to the light theme">
+          <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.3A8.4 8.4 0 0 1 9.7 3.8a8.4 8.4 0 1 0 10.5 10.5Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hx-wrap" id="main">
+    <div class="hx-print-head">
+      <strong>High-Grade Serous Ovarian Carcinoma Atlas</strong> · Cook Lab · <span id="print-url"></span>
+    </div>
+    <div id="view" aria-live="polite"><p class="hx-loading">Loading the atlas…</p></div>
+  </div>
+
+</div>
+<div id="tip" class="hx-tip" hidden></div>
