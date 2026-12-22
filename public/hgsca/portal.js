@@ -417,6 +417,12 @@
     const cw = job.base.clientWidth, ch = job.base.clientHeight;
     job.ring.replaceChildren(...skyOutline(job, group).map((pts) => el('path', { pathLength: 1, d: 'M' + pts.map(([u, v]) => `${(u * cw).toFixed(1)} ${(v * ch).toFixed(1)}`).join('L') + 'Z' })));
   }
+  function skyFollow(node, box, group) {                          // the pointer on `node` (a table row) selects `group` in the UMAP of `box`
+    const job = skyJobs.find((j) => j.box === box);
+    node.addEventListener('pointerenter', () => skySelect(job, group));
+    node.addEventListener('pointerleave', () => skySelect(job, null));
+    return node;
+  }
   function spread(labels) {                                       // move labels that would overlap up, one line at a time
     const placed = [];
     labels.forEach((l) => {
@@ -619,10 +625,10 @@
     });
     const table = el('table', { class: 'hx-table' },
       el('tr', {}, el('th', { text: LEVEL_LABEL[level] }), el('th', { text: 'Mean expression' }), el('th', { class: 'r', text: 'Cells expressing' })),
-      ranked.slice(0, 12).map((d) => el('tr', { class: 'row', onclick: () => openLevel(level, d.n) },
+      ranked.slice(0, 12).map((d) => skyFollow(el('tr', { class: 'row', onclick: () => openLevel(level, d.n) },
         el('td', {}, dotSpan(linVar(linOf[level][d.n])), short(d.n), level === 'L1' ? null : el('span', { class: 'lin', text: `  ${linLabel(linOf[level][d.n])}` })),
         el('td', { class: 'num' }, f2(d.mean), el('span', { class: 'bar', style: `width:${Math.round(64 * d.mean / (vmax || 1))}px;background:${hex(ramp(d.mean / (vmax || 1)))}` })),
-        el('td', { class: 'r num', text: `${f1(d.pct)}%` }))));
+        el('td', { class: 'r num', text: `${f1(d.pct)}%` })), skyBox, d.n)));
     view.append(panel(`UMAP coloured by the mean expression of each ${unit}`, null,
       el('div', { class: 'hx-cols wide-right' },
         el('div', {}, skyBox, el('div', { class: 'hx-scale' }, el('span', { class: 'num', text: '0' }), el('i', { style: `background:linear-gradient(90deg, ${[0, 0.275, 0.55, 0.775, 1].map((e) => hex(ramp(e))).join(', ')})` }),
@@ -956,10 +962,10 @@
       groupOf: (k, x) => (typeByName[x.name] && typeByName[x.name].lineage === L.name ? x.name : null), onpick: (n) => go('type', n), tip: typeTip });
     const table = el('table', { class: 'hx-table' },
       el('tr', {}, el('th', { text: 'Cell type' }), el('th', { class: 'r', text: 'Cells' }), el('th', { class: 'r', text: 'Donors' }), el('th', { text: 'Higher than in the rest of the lineage' })),
-      types.map((t) => el('tr', { class: 'row', onclick: () => go('type', t.name) },
+      types.map((t) => skyFollow(el('tr', { class: 'row', onclick: () => go('type', t.name) },
         el('td', {}, dotSpan(typeColour(t)), short(t.name)),
         el('td', { class: 'r num', text: nf(t.n_cells) }), el('td', { class: 'r num', text: t.n_patients }),
-        el('td', {}, geneList(t.sib_up.slice(0, 3).map((m) => m[0]))))));
+        el('td', {}, geneList(t.sib_up.slice(0, 3).map((m) => m[0])))), skyBox, t.name)));
     view.append(panel('Cell types', null, el('div', { class: 'hx-cols wide-right' }, el('div', {}, skyBox), el('div', {}, table))));
     const genes = [...new Set(types.flatMap((t) => t.sib_up.slice(0, 2).map((m) => m[0])))];
     const hm = await heatmap(genes.slice(0, 14), types.map((t) => t.name), null, `Marker expression across ${linNoun(L.name)}`);
